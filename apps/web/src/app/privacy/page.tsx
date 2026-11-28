@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
 };
 
-const updated = '17 November 2026';
+const updated = '28 November 2026';
 
 export default function PrivacyPage() {
   return (
@@ -65,6 +65,13 @@ export default function PrivacyPage() {
             overnight digest summaries.
           </li>
           <li>
+            <strong className="text-foreground">Partner verification &amp; payout data:</strong>{' '}
+            for applicants to the Dealo Partner Network, we collect legal name, business name,
+            government ID or CAC registration details, channel links (such as Telegram, WhatsApp,
+            or social pages), sample job posts, and Nigerian bank account details used solely for
+            identity vetting, fraud prevention, and monthly revenue-share payouts.
+          </li>
+          <li>
             <strong className="text-foreground">Usage and device data:</strong> IP address,
             browser/device type, pages viewed, referring URLs, approximate location, cookies, and
             similar technologies.
@@ -104,6 +111,22 @@ export default function PrivacyPage() {
           file pickers) and fill coverage may be reported back to Dealo so we can show status in
           your dashboard and improve mapping quality. Employer sites remain governed by their own
           privacy policies when you apply.
+        </p>
+      </Section>
+
+      <Section title="3B. Partner Channel Bridges (Telegram, WhatsApp &amp; External Connectors)">
+        <p>
+          Approved Job Partners may connect Telegram channels, WhatsApp Business lines, or external
+          webhooks to bridge job announcements into Dealo. When a bridge is active, Dealo processes
+          the forwarded job post text, optional source URL, and channel metadata to parse structured
+          job fields and run automated anti-scam and applicant-fee checks before staff verification.
+          Candidates who apply to a Partner-bridged listing submit their CV and application inside
+          Dealo ATS; the originating Partner only sees scoped applications to their own listings
+          (with CV access and coarse status updates such as Applied, Shortlisted, Interviewing, or
+          Hired) and does not receive access to Dealo’s broader talent pool, internal recruiter
+          notes, or confidential employer identities behind Dealo-managed placements. Candidate
+          phone numbers and direct contact details remain protected unless shared through authorized
+          hiring steps.
         </p>
       </Section>
 

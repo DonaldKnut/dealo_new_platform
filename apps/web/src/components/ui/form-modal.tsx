@@ -2,10 +2,10 @@
 
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
-import { X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+import { ModalCloseButton } from '@/components/ui/modal-close-button';
 import { cn } from '@/lib/utils';
 
 import { useCompactViewport } from './use-compact-viewport';
@@ -150,14 +150,7 @@ export function FormModal({
                   ) : null}
                   {description ? <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">{description}</p> : null}
                 </div>
-                <button
-                  type="button"
-                  aria-label="Close"
-                  onClick={onClose}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-muted transition hover:rotate-90 hover:border-brand hover:text-brand"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <ModalCloseButton onClose={onClose} />
               </header>
             ) : null}
 

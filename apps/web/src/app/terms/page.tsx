@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/terms' },
 };
 
-const updated = '17 November 2026';
+const updated = '28 November 2026';
 
 export default function TermsPage() {
   return (
@@ -153,6 +153,69 @@ export default function TermsPage() {
             <strong className="text-foreground">Extension.</strong> Assist fill requires the Dealo
             Apply Copilot extension (or an equivalent prep-pack workflow). Install only from Dealo’s
             published store listing or official download when available.
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="7A. Partner Network, Placement Fee Sharing &amp; Channel Bridges">
+        <p>
+          Dealo operates a verified Job Partner Network for vetted recruiters, community operators,
+          and Telegram, WhatsApp, or multi-platform job channel owners (“Partners”). Participation
+          requires completing Dealo’s Partner Verification application (identity/CAC verification,
+          channel quality review, and payout bank details) and receiving explicit approval from
+          Dealo. By joining as a Partner or connecting a channel bridge, you agree to the following:
+        </p>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li>
+            <strong className="text-foreground">Employer-paid model &amp; fair revenue share.</strong>{' '}
+            Employers pay Dealo’s standard placement or hiring fee. Dealo shares a transparent,
+            tiered percentage of that collected placement fee with the crediting Partner based on
+            the work contributed: <strong className="text-foreground">15% (Starter)</strong> for
+            verified channel sourcing where Dealo handles full screening and employer management;{' '}
+            <strong className="text-foreground">25% (Growth)</strong> for active Partners providing
+            structured listings and pre-screened applicant curation; and{' '}
+            <strong className="text-foreground">35% (Pro)</strong> for co-managed Partners bringing
+            verified employer briefs and high-retention placements. Partners must never bill
+            Dealo-managed employers directly for the same placement unless expressly agreed in
+            writing.
+          </li>
+          <li>
+            <strong className="text-foreground">Candidate ownership &amp; attribution.</strong>{' '}
+            Candidates are deduplicated by normalized email and phone number. If a candidate
+            entered Dealo first (via a direct Dealo hire request, shortlist, or existing talent
+            pool), Dealo retains attribution and no partner share applies. If a candidate applies
+            through a Partner’s verified listing or bridged post and is confirmed hired by the
+            employer inside Dealo ATS, the crediting Partner earns the applicable share.
+          </li>
+          <li>
+            <strong className="text-foreground">90-day replacement guarantee hold.</strong> Because
+            Dealo provides employers with a 90-day free replacement guarantee, Partner payouts are
+            held for 90 calendar days from the confirmed hire start date. Once the 90-day window
+            clears without a replacement claim, the payout becomes eligible for monthly settlement
+            via Paystack or bank transfer. If the candidate departs or is replaced within the 90-day
+            window, the pending payout is cancelled.
+          </li>
+          <li>
+            <strong className="text-foreground">Zero-fee rule for job seekers.</strong> Partners
+            must never post roles that charge applicants registration, form, training, interview,
+            or placement fees. Any bridged or manual listing flagged for applicant fees or scam
+            indicators is automatically rejected and may result in immediate Partner suspension and
+            forfeiture of unpaid balances.
+          </li>
+          <li>
+            <strong className="text-foreground">Telegram, WhatsApp &amp; multi-platform bridges.</strong>{' '}
+            When a Partner forwards or connects a Telegram channel, WhatsApp Business line, or
+            external webhook to Dealo, every ingested post passes through automated safety checks
+            and Dealo verification before going live on the Dealo Job Board and Job Agent. Partners
+            represent that they have the right to syndicate those listings and that all role details
+            are accurate.
+          </li>
+          <li>
+            <strong className="text-foreground">Scoped visibility &amp; non-circumvention.</strong>{' '}
+            Partners receive a dedicated Partner Hub showing only applications to their own
+            listings with CVs and coarse hiring statuses (Applied, Shortlisted, Interviewing,
+            Hired). Partners must not attempt to circumvent Dealo, solicit Dealo-managed employers
+            off-platform, or harvest candidate contact details outside authorized workflows.
           </li>
         </ul>
       </Section>

@@ -1,10 +1,10 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 
 import { BrandLogo } from '@/components/brand-logo';
+import { ModalCloseButton } from '@/components/ui/modal-close-button';
 import { cn } from '@/lib/utils';
 
 interface FormModalShellProps {
@@ -114,14 +114,10 @@ export function FormModalShell({
                     {subtitle}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Close"
-                  onClick={onClose}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border transition hover:border-brand hover:text-brand min-[340px]:h-9 min-[340px]:w-9 sm:h-10 sm:w-10"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <ModalCloseButton
+                  onClose={onClose}
+                  className="h-8 w-8 min-[340px]:h-9 min-[340px]:w-9 sm:h-10 sm:w-10"
+                />
               </div>
               <div className="safe-bottom min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2.5 py-3 min-[340px]:px-4 min-[340px]:py-5 sm:px-7 sm:py-6">
                 {children}

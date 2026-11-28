@@ -266,7 +266,7 @@ export function JobTracksGrid({
             index={index}
             active={activeTrack === track.id}
             reduce={reduce}
-            onSelect={() => onSelect(activeTrack === track.id ? undefined : track.id)}
+            onSelect={() => onSelect(track.id)}
           />
         ))}
       </div>

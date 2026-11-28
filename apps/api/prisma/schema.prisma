@@ -1451,3 +1451,152 @@ model WebhookDelivery {
   @@index([endpointId, createdAt])
   @@index([status, nextAttemptAt])
 }
+
+// ============================================================================
+// Partner Network, Multi-Platform Channel Bridge & Revenue-Share Payouts
+// ============================================================================
+
+enum PartnerApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum PartnerTier {
+  STARTER
+  GROWTH
+  PRO
+}
+
+enum ChannelBridgePlatform {
+  TELEGRAM
+  WHATSAPP
+  LINKEDIN
+  X_TWITTER
+  FACEBOOK
+  WEB_LINK
+  CUSTOM_WEBHOOK
+}
+
+enum BridgeSubmissionStatus {
+  PENDING_REVIEW
+  APPROVED
+  PUBLISHED
+  REJECTED_SCAM
+  REJECTED_INCOMPLETE
+}
+
+enum PartnerPayoutStatus {
+  HOLDING_90D
+  ELIGIBLE
+  PAID
+  CANCELLED_REPLACEMENT
+}
+
+model PartnerApplication {
+  id             String                   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String?                  @db.ObjectId
+  email          String
+  fullName       String
+  businessName   String?
+  phone          String
+  platform       ChannelBridgePlatform    @default(TELEGRAM)
+  channelName    String
+  channelUrl     String
+  audienceSize   String?
+  samplePostUrls String[]
+  idType         String                   @default("NIN")
+  idNumber       String
+  bankName       String
+  accountNumber  String
+  accountName    String
+  agreedToTerms  Boolean                  @default(true)
+  status         PartnerApplicationStatus @default(PENDING)
+  tier           PartnerTier              @default(STARTER)
+  reviewNotes    String?
+  reviewedById   String?                  @db.ObjectId
+  reviewedAt     DateTime?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([email])
+  @@index([userId])
+  @@index([status, createdAt])
+}
+
+model PartnerChannel {
+  id                String                @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String                @db.ObjectId
+  organizationId    String?               @db.ObjectId
+  platform          ChannelBridgePlatform
+  name              String
+  handleOrUrl       String
+  externalChannelId String?
+  webhookSecret     String                @unique
+  verifyToken       String
+  autoPublish       Boolean               @default(false)
+  isActive          Boolean               @default(true)
+  lastSyncedAt      DateTime?
+  totalImported     Int                   @default(0)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  @@index([userId, isActive])
+  @@index([platform, externalChannelId])
+}
+
+model BridgeSubmission {
+  id                    String                 @id @default(auto()) @map("_id") @db.ObjectId
+  partnerUserId         String                 @db.ObjectId
+  channelId             String?                @db.ObjectId
+  platform              ChannelBridgePlatform
+  rawText               String
+  sourceUrl             String?
+  externalMessageId     String?
+  parsedTitle           String
+  parsedCompany         String
+  parsedLocation        String
+  parsedSalary          String?
+  parsedEmploymentType  String                 @default("FULL_TIME")
+  parsedWorkArrangement WorkArrangement        @default(ONSITE)
+  parsedDescription     String
+  parsedMustHaves       String[]
+  safetyScore           Int                    @default(70)
+  safetyFlags           String[]
+  status                BridgeSubmissionStatus @default(PENDING_REVIEW)
+  publishedJobId        String?                @db.ObjectId
+  reviewNote            String?
+  reviewedById          String?                @db.ObjectId
+  reviewedAt            DateTime?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  @@index([partnerUserId, createdAt])
+  @@index([status, createdAt])
+  @@index([channelId, externalMessageId])
+}
+
+model PartnerPayout {
+  id                 String              @id @default(auto()) @map("_id") @db.ObjectId
+  partnerUserId      String              @db.ObjectId
+  jobId              String?             @db.ObjectId
+  applicationId      String?             @db.ObjectId
+  candidateName      String
+  roleTitle          String
+  employerFeeMinor   Int
+  partnerSharePct    Int
+  partnerAmountMinor Int
+  currency           String              @default("NGN")
+  status             PartnerPayoutStatus @default(HOLDING_90D)
+  hiredAt            DateTime            @default(now())
+  holdEndsAt         DateTime
+  paidAt             DateTime?
+  paymentRef         String?
+  notes              String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([partnerUserId, status])
+  @@index([status, holdEndsAt])
+}

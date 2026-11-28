@@ -164,6 +164,13 @@ const adminNav: NavItem[] = [
     tour: 'admin',
   },
   {
+    href: '/dashboard/partner',
+    labelKey: 'dash.nav.partnerHub',
+    icon: Send,
+    help: 'Review Partner Network applications, Telegram/WhatsApp bridged posts, and revenue-share payouts.',
+    tour: 'admin',
+  },
+  {
     href: '/dashboard/api-keys',
     labelKey: 'dash.nav.apiKeys',
     icon: KeyRound,
@@ -247,9 +254,17 @@ const employerAtsNavItem: NavItem = {
   tour: 'hiring',
 };
 
+const partnerHubNavItem: NavItem = {
+  href: '/dashboard/partner',
+  labelKey: 'dash.nav.partnerHub',
+  icon: Send,
+  help: 'Your dedicated Partner Hub: Telegram & WhatsApp bridge, scoped applicants, and 90-day payouts.',
+  tour: 'hiring',
+};
+
 function employerNavFor(roles: string[]): NavItem[] {
   if (!isJobPartner(roles)) return employerNavBase;
-  return [employerNavBase[0]!, employerAtsNavItem, ...employerNavBase.slice(1)];
+  return [employerNavBase[0]!, partnerHubNavItem, employerAtsNavItem, ...employerNavBase.slice(1)];
 }
 
 const talentNav: NavItem[] = [

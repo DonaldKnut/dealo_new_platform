@@ -34,7 +34,7 @@ import { apiFetch } from '@/lib/api';
 
 import { ThemeToggle } from './theme-toggle';
 
-const DARK_HERO_PATHS = new Set(['/hiring-agents', '/for-professionals']);
+const DARK_HERO_PATHS = new Set(['/hiring-agents', '/for-professionals', '/partners']);
 
 export function SiteHeader() {
   const { open } = useModal();
@@ -211,7 +211,9 @@ export function SiteHeader() {
                 type="button"
                 onClick={() => open('hire')}
                 className={`btn-primary hidden px-4 py-2 text-sm sm:inline-flex ${
-                  onDark ? 'bg-[#9dff6b] text-[#071f14] hover:bg-[#b5ff91]' : ''
+                  onDark
+                    ? 'border border-[#9dff6b]/35 bg-[#0e3f2a] text-white shadow-sm hover:border-[#9dff6b]/60 hover:bg-[#145338]'
+                    : ''
                 }`}
               >
                 {t('nav.hireTalent')}
@@ -250,16 +252,16 @@ export function SiteHeader() {
               <div className="mb-2 grid gap-2 min-[420px]:grid-cols-2">
                 <button
                   type="button"
-                  className="group flex items-center gap-3 rounded-2xl bg-brand px-3 py-3 text-left text-sm font-semibold text-white shadow-sm transition hover:bg-brand-strong dark:text-[#071f14]"
+                  className="group flex items-center gap-3 rounded-2xl border border-[#0f766e]/25 bg-[#0c4a3e] px-3 py-3 text-left text-sm font-semibold text-white shadow-sm transition hover:bg-[#0f5c4d] dark:border-[#9dff6b]/30 dark:bg-[#103826] dark:text-white dark:hover:border-[#9dff6b]/55 dark:hover:bg-[#154831]"
                   onClick={() => {
                     setMobileOpen(false);
                     open('hire');
                   }}
                 >
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white dark:bg-[#9dff6b]/15 dark:text-[#9dff6b]">
                     <BriefcaseBusiness className="h-4 w-4" />
                   </span>
-                  {t('nav.hireTalent')}
+                  <span className="text-white">{t('nav.hireTalent')}</span>
                 </button>
                 <Link
                   href="/jobs"

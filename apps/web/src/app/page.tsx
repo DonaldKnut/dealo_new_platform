@@ -9,6 +9,7 @@ import {
   HomeRoles,
   HomeSeekers,
 } from '@/components/home/home-sections';
+import { HomePartnerNetwork } from '@/components/home/home-partner-network';
 import { HomeTestimonials } from '@/components/home/home-testimonials';
 import { CtaBanner } from '@/components/marketing/cta-banner';
 import { pageMetadata } from '@/lib/seo';
@@ -44,6 +45,7 @@ export default function HomePage() {
       <HomeRoles />
       <HomeHow />
       <HomeTestimonials />
+      <HomePartnerNetwork />
       <HomeSeekers />
       <HomeJobAgentPromo />
       <CtaBanner />

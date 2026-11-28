@@ -31,6 +31,7 @@ import { MediaModule } from './media/media.module';
 import { NewsletterModule } from './newsletter/newsletter.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OpsModule } from './ops/ops.module';
+import { PartnersModule } from './partners/partners.module';
 import { PaymentsModule } from './payments/payments.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RootModule } from './root/root.module';
@@ -95,6 +96,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     HiringAgentsModule,
     AssistantModule,
     JobAgentModule,
+    PartnersModule,
   ],
   providers: [
     {
