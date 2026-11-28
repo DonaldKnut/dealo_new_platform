@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
+import { DM_Sans, Fraunces, JetBrains_Mono } from 'next/font/google';
 
 import { Providers } from '@/components/providers';
 import { OrganizationJsonLd } from '@/components/seo/json-ld';
@@ -13,7 +13,7 @@ const display = Fraunces({
   display: 'swap',
 });
 
-const body = Inter({
+const body = DM_Sans({
   subsets: ['latin'],
   variable: '--font-body',
   display: 'swap',
