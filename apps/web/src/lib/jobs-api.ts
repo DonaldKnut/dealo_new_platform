@@ -1,4 +1,4 @@
-import type { JobApplicationStatus, JobBoardType, JobListing, JobListingDetail, JobSearchResult } from '@dealo/shared';
+import type { JobApplicationStatus, JobBoardType, JobListing, JobListingDetail, JobSearchResult, JobTrackId } from '@dealo/shared';
 
 import { apiFetch, apiUpload } from '@/lib/api';
 
@@ -8,6 +8,7 @@ export type JobFilters = {
   remote?: 'true' | 'false';
   type?: JobBoardType;
   category?: string;
+  track?: JobTrackId;
   days?: number;
   scope?: 'all' | 'dealo' | 'external';
 };
@@ -52,6 +53,10 @@ export const jobsApi = {
         stayOnDealoShare?: number;
       };
     }>('/jobs/featured'),
+  tracks: () =>
+    apiFetch<{
+      tracks: Array<{ id: string; name: string; blurb: string; coverImage: string; coverAlt: string; count: number }>;
+    }>('/jobs/tracks'),
   detail: (listingId: string) => apiFetch<JobListingDetail>(`/jobs/listing/${listingId}`),
 
   saved: () => apiFetch<SavedJob[]>('/jobs/me/saved'),

@@ -102,15 +102,19 @@ export class UsersService {
         role: {
           code: UserRole;
           permissions: Array<{ permission: { code: string } }>;
-        };
+        } | null;
       }>;
     },
   ): UserWithAccess {
-    const roles = user.roles.map((assignment) => assignment.role.code);
+    const roles = user.roles
+      .map((assignment) => assignment.role?.code)
+      .filter((code): code is UserRole => Boolean(code));
     const permissions = [
       ...new Set(
         user.roles.flatMap((assignment) =>
-          assignment.role.permissions.map((item) => item.permission.code),
+          (assignment.role?.permissions ?? [])
+            .map((item) => item.permission?.code)
+            .filter((code): code is string => Boolean(code)),
         ),
       ),
     ];

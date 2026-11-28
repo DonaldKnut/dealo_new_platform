@@ -276,7 +276,7 @@ export const TOPICS: Topic[] = [
     title: 'Job board',
     keywords: ['job', 'jobs', 'vacancy', 'vacancies', 'job board', 'openings', 'hiring now', 'find work', 'find a job', 'nigerian jobs'],
     answer:
-      'The Dealo job board puts Dealo employer jobs and jobs from trusted boards (including thousands of Nigerian listings) in one search; with no location chosen, Nigerian jobs show first. Filter by type, place, remote, category and date, use the "Jobs in Nigeria" button, save jobs, and apply. Dealo jobs take one-tap Easy Apply with the CV you built here; outside jobs open on the original site and Dealo tracks the application for you. New jobs arrive every few hours.',
+      'The Dealo job board puts Dealo employer jobs and jobs from trusted boards (including thousands of Nigerian listings) in one search; with no location chosen, Nigerian jobs show first. Filter by type, place, remote, category and date, use the "Jobs in Nigeria" button, save jobs, and apply. Dealo jobs take one-tap Easy Apply with the CV you built here. Partner listings that name an apply email get Email Easy Apply — Dealo emails the employer for you with your CV and a short formal letter (their address stays private). Other outside jobs open on the original site and Dealo tracks the application for you. New jobs arrive every few hours.',
     links: [
       { label: 'Browse jobs', href: '/jobs' },
       { label: 'My applications', href: '/dashboard/applications' },

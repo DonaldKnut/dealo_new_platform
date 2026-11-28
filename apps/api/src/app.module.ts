@@ -18,6 +18,7 @@ import { AuthModule } from './auth/auth.module';
 import { BillingModule } from './billing/billing.module';
 import { BlogModule } from './blog/blog.module';
 import { CandidatesModule } from './candidates/candidates.module';
+import { CareerCoachModule } from './career-coach/career-coach.module';
 import { CommonModule } from './common/common.module';
 import { validateEnv } from './config/env.validation';
 import { ContactModule } from './contact/contact.module';
@@ -90,6 +91,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     AtsModule,
     ResumesModule,
     JobBoardModule,
+    CareerCoachModule,
     HiringAgentsModule,
     AssistantModule,
     JobAgentModule,

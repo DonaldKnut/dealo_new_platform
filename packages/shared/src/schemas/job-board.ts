@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { JOB_TRACK_IDS } from './job-tracks';
+
 export const JOB_BOARD_TYPES = ['FULL_TIME', 'PART_TIME', 'CONTRACT', 'FREELANCE', 'TEMPORARY', 'INTERNSHIP', 'OTHER'] as const;
 export type JobBoardType = (typeof JOB_BOARD_TYPES)[number];
 
@@ -18,6 +20,8 @@ export const jobSearchSchema = z.object({
   remote: z.enum(['true', 'false']).optional(),
   type: z.enum(JOB_BOARD_TYPES).optional(),
   category: z.string().trim().max(80).optional(),
+  /** Curated career track (internships, law, software, …) — expands to keyword + type filters server-side. */
+  track: z.enum(JOB_TRACK_IDS).optional(),
   /** Only jobs posted in the last N days. */
   days: z.coerce.number().int().min(1).max(60).optional(),
   /** "dealo" = easy-apply jobs only, "external" = jobs from other boards only. */

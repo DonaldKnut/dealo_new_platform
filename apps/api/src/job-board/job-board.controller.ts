@@ -66,6 +66,14 @@ export class JobBoardController {
   }
 
   @Public()
+  @Get('tracks')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Curated career tracks (internships, law, software…) with open-job counts' })
+  tracks() {
+    return this.board.tracks();
+  }
+
+  @Public()
   @Get('listing/:listingId')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({ summary: 'One job with its full description' })

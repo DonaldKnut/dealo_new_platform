@@ -81,7 +81,7 @@ export function FormModal({
   return createPortal(
     <AnimatePresence>
       {open ? (
-        <div className={cn('fixed inset-0 z-[220] flex justify-center', compact ? 'items-end' : 'items-center p-4 sm:p-6')}>
+        <div className={cn('fixed inset-0 z-[200] flex justify-center', compact ? 'items-end' : 'items-center p-4 sm:p-6')}>
           <motion.button
             type="button"
             aria-label="Close"

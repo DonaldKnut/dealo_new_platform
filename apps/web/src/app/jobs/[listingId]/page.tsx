@@ -119,7 +119,9 @@ export default async function JobListingPage({ params }: Props) {
                 Email apply
               </span>
             ) : null}
-            <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted">{job.source.name}</span>
+            {job.kind === 'dealo' ? (
+              <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted">{job.source.name}</span>
+            ) : null}
             <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted">{postedAgo(job.postedAt)}</span>
           </div>
           <h1 className="mt-4 font-display text-3xl leading-tight text-foreground min-[340px]:text-4xl sm:text-5xl">{job.title}</h1>

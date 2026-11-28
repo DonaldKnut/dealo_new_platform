@@ -3,6 +3,7 @@ import {
   ConflictException,
   HttpStatus,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -56,6 +57,8 @@ export const NOT_REVOKED = { OR: [{ revokedAt: null }, { revokedAt: { isSet: fal
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly usersService: UsersService,
@@ -654,31 +657,50 @@ export class AuthService {
       this.clearAuthCookies(res);
       return new UnauthorizedException('Please sign in again');
     };
-    if (!refreshToken) throw fail();
-    let payload: JwtPayload;
     try {
-      payload = await this.jwtService.verifyAsync<JwtPayload>(refreshToken, { secret: this.config.get('JWT_REFRESH_SECRET', { infer: true }) });
-    } catch {
+      if (!refreshToken) throw fail();
+      let payload: JwtPayload;
+      try {
+        payload = await this.jwtService.verifyAsync<JwtPayload>(refreshToken, {
+          secret: this.config.get('JWT_REFRESH_SECRET', { infer: true }),
+        });
+      } catch {
+        throw fail();
+      }
+      if (payload.type !== 'refresh' || !payload.sub) throw fail();
+
+      const stored = await this.prisma.refreshToken.findFirst({
+        where: { tokenHash: this.hashToken(refreshToken), userId: payload.sub },
+      });
+      if (!stored || stored.expiresAt < new Date()) throw fail();
+      if (stored.revokedAt) {
+        await this.prisma.refreshToken.updateMany({
+          where: { userId: payload.sub, ...NOT_REVOKED },
+          data: { revokedAt: new Date() },
+        });
+        throw fail();
+      }
+      const claimed = await this.prisma.refreshToken.updateMany({
+        where: { id: stored.id, ...NOT_REVOKED },
+        data: { revokedAt: new Date() },
+      });
+      if (!claimed.count) throw fail();
+
+      const user = await this.usersService.findById(payload.sub);
+      if (!user || !user.isActive) throw fail();
+      const authUser = this.toAuthUser(user);
+      // Keep the original "remember me" choice: long-lived tokens stay long-lived.
+      const rememberMe = stored.expiresAt.getTime() - stored.createdAt.getTime() > 8 * 24 * 60 * 60 * 1000;
+      await this.setAuthCookies(res, authUser, { rememberMe });
+      return { user: authUser };
+    } catch (error) {
+      if (error instanceof UnauthorizedException) throw error;
+      // Never 500 a refresh — clear cookies and ask for a fresh sign-in instead.
+      this.logger.error(
+        `Refresh failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
       throw fail();
     }
-    if (payload.type !== 'refresh' || !payload.sub) throw fail();
-
-    const stored = await this.prisma.refreshToken.findFirst({ where: { tokenHash: this.hashToken(refreshToken), userId: payload.sub } });
-    if (!stored || stored.expiresAt < new Date()) throw fail();
-    if (stored.revokedAt) {
-      await this.prisma.refreshToken.updateMany({ where: { userId: payload.sub, ...NOT_REVOKED }, data: { revokedAt: new Date() } });
-      throw fail();
-    }
-    const claimed = await this.prisma.refreshToken.updateMany({ where: { id: stored.id, ...NOT_REVOKED }, data: { revokedAt: new Date() } });
-    if (!claimed.count) throw fail();
-
-    const user = await this.usersService.findById(payload.sub);
-    if (!user || !user.isActive) throw fail();
-    const authUser = this.toAuthUser(user);
-    // Keep the original "remember me" choice: long-lived tokens stay long-lived.
-    const rememberMe = stored.expiresAt.getTime() - stored.createdAt.getTime() > 8 * 24 * 60 * 60 * 1000;
-    await this.setAuthCookies(res, authUser, { rememberMe });
-    return { user: authUser };
   }
 
   private async setAuthCookies(

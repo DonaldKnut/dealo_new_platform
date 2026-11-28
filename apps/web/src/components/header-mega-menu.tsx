@@ -8,6 +8,7 @@ import {
   Building2,
   ChevronDown,
   Code2,
+  CircleHelp,
   FileText,
   GraduationCap,
   Handshake,
@@ -133,6 +134,12 @@ const resourceDefs: MegaItemDef[] = [
     titleKey: 'mega.blog.title',
     descKey: 'mega.blog.desc',
     icon: Newspaper,
+  },
+  {
+    href: '/faq',
+    titleKey: 'mega.faq.title',
+    descKey: 'mega.faq.desc',
+    icon: CircleHelp,
   },
 ];
 
@@ -397,6 +404,15 @@ export function ApiMegaMenu({ label }: { label?: string }) {
   return <MegaMenu label={label ?? t('nav.api')} items={items} />;
 }
 
+export function ProductsMegaMenu({ label }: { label?: string }) {
+  const { t } = useLocale();
+  const staff = useStaffMenu();
+  const aiItems = useTranslatedItems(aiDefs, staff);
+  const apiItems = useTranslatedItems(apiDefs, staff);
+  const items = useMemo(() => [...aiItems, ...apiItems], [aiItems, apiItems]);
+  return <MegaMenu label={label ?? t('nav.products')} items={items} />;
+}
+
 export function useAiItems() {
   const staff = useStaffMenu();
   return useTranslatedItems(aiDefs, staff);
@@ -405,6 +421,13 @@ export function useAiItems() {
 export function useApiItems() {
   const staff = useStaffMenu();
   return useTranslatedItems(apiDefs, staff);
+}
+
+export function useProductItems() {
+  const staff = useStaffMenu();
+  const aiItems = useTranslatedItems(aiDefs, staff);
+  const apiItems = useTranslatedItems(apiDefs, staff);
+  return useMemo(() => [...aiItems, ...apiItems], [aiItems, apiItems]);
 }
 
 export function useOfferItems() {

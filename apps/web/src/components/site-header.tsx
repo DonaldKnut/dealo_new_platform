@@ -2,12 +2,10 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Building2,
   ChevronDown,
-  Handshake,
+  BriefcaseBusiness,
   LayoutDashboard,
   LogOut,
-  Radar,
   Settings,
   UserRound,
 } from 'lucide-react';
@@ -18,12 +16,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatedHamburger } from '@/components/animated-hamburger';
 import { BrandLogo } from '@/components/brand-logo';
 import {
-  AiMegaMenu,
-  ApiMegaMenu,
   HeaderMegaMenu,
+  ProductsMegaMenu,
   ResourcesMegaMenu,
-  useAiItems,
-  useApiItems,
+  useProductItems,
   useOfferItems,
   useResourceItems,
 } from '@/components/header-mega-menu';
@@ -38,24 +34,6 @@ import { apiFetch } from '@/lib/api';
 
 import { ThemeToggle } from './theme-toggle';
 
-const MOBILE_FRONTIERS = [
-  {
-    href: '/services/managed-staffing',
-    titleKey: 'mega.managed.title' as const,
-    icon: Handshake,
-  },
-  {
-    href: '/services/direct-recruitment',
-    titleKey: 'mega.direct.title' as const,
-    icon: Building2,
-  },
-  {
-    href: '/job-agent',
-    titleKey: 'mega.ai.jobAgent.title' as const,
-    icon: Radar,
-  },
-];
-
 const DARK_HERO_PATHS = new Set(['/hiring-agents', '/for-professionals']);
 
 export function SiteHeader() {
@@ -64,8 +42,7 @@ export function SiteHeader() {
   const { t } = useLocale();
   const offerItems = useOfferItems();
   const resourceItems = useResourceItems();
-  const aiItems = useAiItems();
-  const apiItems = useApiItems();
+  const productItems = useProductItems();
   const { user, loading, refresh } = useAuthSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
@@ -96,8 +73,7 @@ export function SiteHeader() {
 
   const mobileSections = [
     { id: 'offer', label: t('nav.offer'), items: offerItems },
-    { id: 'ai', label: t('nav.ai'), items: aiItems },
-    { id: 'api', label: t('nav.api'), items: apiItems },
+    { id: 'products', label: t('nav.products'), items: productItems },
     { id: 'resources', label: t('nav.resources'), items: resourceItems },
   ];
 
@@ -147,20 +123,13 @@ export function SiteHeader() {
             <BrandLogo priority force={onDark ? 'dark' : 'auto'} />
           </div>
 
-          <nav className={`hidden items-center gap-4 text-sm xl:gap-6 lg:flex ${onDark ? 'text-white/75' : 'text-muted'}`}>
+          <nav className={`hidden items-center gap-5 text-sm xl:gap-7 lg:flex ${onDark ? 'text-white/75' : 'text-muted'}`}>
             <HeaderMegaMenu label={t('nav.offer')} />
             <Link href="/jobs" className="link-anim whitespace-nowrap py-1">
               {t('nav.jobs')}
             </Link>
-            <AiMegaMenu label={t('nav.ai')} />
-            <ApiMegaMenu label={t('nav.api')} />
+            <ProductsMegaMenu label={t('nav.products')} />
             <ResourcesMegaMenu label={t('nav.resources')} />
-            <button type="button" className="link-anim whitespace-nowrap py-1" onClick={() => open('faq')}>
-              {t('nav.faq')}
-            </button>
-            <Link href="/contact" className="link-anim whitespace-nowrap py-1">
-              {t('nav.contact')}
-            </Link>
           </nav>
         </div>
 
@@ -222,7 +191,9 @@ export function SiteHeader() {
               {cta ? (
                 <Link
                   href={cta.href}
-                  className="btn-primary hidden px-4 py-2 text-sm sm:inline-flex"
+                  className={`btn-primary hidden px-4 py-2 text-sm sm:inline-flex ${
+                    onDark ? 'bg-[#9dff6b] text-[#071f14] hover:bg-[#b5ff91]' : ''
+                  }`}
                 >
                   {cta.label}
                 </Link>
@@ -239,7 +210,9 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => open('hire')}
-                className="btn-primary hidden px-4 py-2 text-sm sm:inline-flex"
+                className={`btn-primary hidden px-4 py-2 text-sm sm:inline-flex ${
+                  onDark ? 'bg-[#9dff6b] text-[#071f14] hover:bg-[#b5ff91]' : ''
+                }`}
               >
                 {t('nav.hireTalent')}
               </button>
@@ -274,52 +247,31 @@ export function SiteHeader() {
               <p className="px-2.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand min-[340px]:px-3">
                 {t('nav.startHere')}
               </p>
-              <div className="mb-1 grid gap-1">
-                {MOBILE_FRONTIERS.map((item, index) => {
-                  const Icon = item.icon;
-                  return (
-                    <motion.div
-                      key={item.href}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.06 + index * 0.045, duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      <Link
-                        href={item.href}
-                        className="group flex items-center gap-2.5 rounded-xl border border-brand/20 bg-brand-soft/40 px-2.5 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand/40 hover:bg-brand-soft min-[340px]:gap-3 min-[340px]:px-3 min-[340px]:py-3"
-                        onClick={() => setMobileOpen(false)}
-                      >
-                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white dark:text-[#071f14]">
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <span className="min-w-0">{t(item.titleKey)}</span>
-                      </Link>
-                    </motion.div>
-                  );
-                })}
+              <div className="mb-2 grid gap-2 min-[420px]:grid-cols-2">
+                <button
+                  type="button"
+                  className="group flex items-center gap-3 rounded-2xl bg-brand px-3 py-3 text-left text-sm font-semibold text-white shadow-sm transition hover:bg-brand-strong dark:text-[#071f14]"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    open('hire');
+                  }}
+                >
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                    <BriefcaseBusiness className="h-4 w-4" />
+                  </span>
+                  {t('nav.hireTalent')}
+                </button>
+                <Link
+                  href="/jobs"
+                  className="group flex items-center gap-3 rounded-2xl border border-border bg-surface px-3 py-3 text-sm font-semibold text-foreground transition hover:border-brand/40 hover:bg-brand-soft/40"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                    <UserRound className="h-4 w-4" />
+                  </span>
+                  {t('nav.browseJobs')}
+                </Link>
               </div>
-
-              {!user ? (
-                <div className="mb-2 grid gap-2 px-0.5 pt-1">
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      open('hire');
-                    }}
-                  >
-                    {t('nav.hireTalent')}
-                  </button>
-                  <Link
-                    href="/jobs"
-                    className="btn-secondary"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {t('nav.browseJobs')}
-                  </Link>
-                </div>
-              ) : null}
 
               <div className="my-1 h-px bg-border" />
 
@@ -335,16 +287,6 @@ export function SiteHeader() {
                   onNavigate={() => setMobileOpen(false)}
                 />
               ))}
-              <button
-                type="button"
-                className="rounded-xl px-2.5 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-surface min-[340px]:px-3 min-[340px]:py-3"
-                onClick={() => {
-                  setMobileOpen(false);
-                  open('faq');
-                }}
-              >
-                {t('nav.faq')}
-              </button>
               <Link
                 href="/contact"
                 className="rounded-xl px-2.5 py-2.5 text-sm font-medium text-foreground transition hover:bg-surface min-[340px]:px-3 min-[340px]:py-3"

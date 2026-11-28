@@ -26,12 +26,16 @@ import { CurrentUser } from '../common/current-user.decorator';
 import { Roles } from '../common/roles.decorator';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { JobAgentService } from './job-agent.service';
+import { JobListingPreviewService } from './job-listing-preview.service';
 
 @ApiTags('job-agent')
 @ApiCookieAuth()
 @Controller('job-agent')
 export class JobAgentController {
-  constructor(private readonly agent: JobAgentService) {}
+  constructor(
+    private readonly agent: JobAgentService,
+    private readonly listingPreview: JobListingPreviewService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Job Agent: settings, plan, status, stats and recent runs' })
@@ -77,6 +81,16 @@ export class JobAgentController {
   @ApiOperation({ summary: 'Job Agent: search now instead of waiting for the next scheduled run' })
   run(@CurrentUser() user: AuthUser) {
     return this.agent.runNow(user);
+  }
+
+  @Post('import-preview')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Preview one candidate-submitted public job URL; does not save or apply',
+  })
+  previewJobUrl(@Body() body: { url?: unknown }, @CurrentUser() _user: AuthUser) {
+    return this.listingPreview.preview(body?.url);
   }
 
   @Get('vault')

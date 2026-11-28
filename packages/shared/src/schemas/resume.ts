@@ -7,6 +7,8 @@ export const RESUME_TEMPLATES = [
   { id: 'minimal', name: 'Minimal', premium: true, blurb: 'Quiet serif type with lots of white space.' },
   { id: 'artisan', name: 'Artisan', premium: true, blurb: 'Made for skilled trades: licences and tools up front.' },
   { id: 'compact', name: 'Compact', premium: true, blurb: 'Fits a long career on one page.' },
+  { id: 'ivy', name: 'Ivy', premium: true, blurb: 'Formal and plain. Easy for hiring software to read. Banks and big firms like it.' },
+  { id: 'boardroom', name: 'Boardroom', premium: true, blurb: 'Strong name block and neat sections for managers and senior staff.' },
 ] as const;
 
 export type ResumeTemplateId = (typeof RESUME_TEMPLATES)[number]['id'];

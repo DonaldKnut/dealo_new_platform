@@ -320,9 +320,17 @@ export class DashboardService {
       0,
     );
 
+    const isPartner = user.roles.includes(UserRole.JOB_PARTNER);
     const nextActions: Array<{ label: string; href: string }> = [];
+    if (isPartner) {
+      nextActions.push({ label: 'Create a job posting', href: '/dashboard/ats/jobs/new' });
+      nextActions.push({ label: 'Monitor applicants in ATS', href: '/dashboard/ats' });
+    }
     if (total === 0) {
-      nextActions.push({ label: 'Submit your first hire request', href: '/hire' });
+      nextActions.push({
+        label: isPartner ? 'Or request a Dealo shortlist' : 'Submit your first hire request',
+        href: '/hire',
+      });
     } else if (openCount > 0) {
       nextActions.push({
         label: 'Dealo is reviewing your newest requests',
@@ -342,8 +350,9 @@ export class DashboardService {
     return {
       kind: 'employer' as const,
       headline: 'Hiring workspace',
-      subcopy:
-        'Track US-ready and Africa-based office talent and skilled trades from request to shortlist.',
+      subcopy: isPartner
+        ? 'Post roles to the Dealo board, review applicants, and still request vetted shortlists when you need us.'
+        : 'Track US-ready and Africa-based office talent and skilled trades from request to shortlist.',
       kpis: {
         activeRequests: openCount + inProgress,
         filled: converted,
@@ -551,21 +560,81 @@ export class DashboardService {
    * Admins can switch accounts on or off and confirm emails; only super admins change roles
    * or touch other staff accounts. Nobody can change their own account here.
    */
+  /** Make sure Role rows exist (e.g. JOB_PARTNER added after an older seed). */
+  private async ensureRoles(codes: UserRole[]) {
+    const labels: Partial<Record<UserRole, { name: string; description: string }>> = {
+      [UserRole.JOB_PARTNER]: {
+        name: 'Job partner',
+        description: 'Admin-approved partner who can post jobs on Dealo',
+      },
+      [UserRole.EMPLOYER]: {
+        name: 'Employer',
+        description: 'Employer organization user',
+      },
+      [UserRole.TALENT]: {
+        name: 'Talent',
+        description: 'Professional / candidate user',
+      },
+    };
+
+    for (const code of codes) {
+      const meta = labels[code] ?? { name: code, description: code };
+      await this.prisma.role.upsert({
+        where: { code },
+        update: {},
+        create: { code, name: meta.name, description: meta.description },
+      });
+    }
+
+    const roleRows = await this.prisma.role.findMany({ where: { code: { in: codes } } });
+    if (roleRows.length !== codes.length) {
+      const found = new Set(roleRows.map((r) => r.code));
+      const missing = codes.filter((code) => !found.has(code));
+      throw new BadRequestException(`Could not create role records: ${missing.join(', ')}`);
+    }
+    return roleRows;
+  }
+
   async updateUser(id: string, input: AdminUpdateUserInput, actor: AuthUser) {
     const isSuper = actor.roles.includes(UserRole.SUPER_ADMIN);
-    if (!isSuper && !actor.roles.includes(UserRole.ADMIN)) throw new ForbiddenException('Only admins can change accounts');
+    const isAdmin = isSuper || actor.roles.includes(UserRole.ADMIN);
+    if (!isAdmin) throw new ForbiddenException('Only admins can change accounts');
     if (!/^[a-f0-9]{24}$/i.test(id)) throw new NotFoundException('User not found');
     if (id === actor.id) throw new BadRequestException('You cannot change your own account here');
 
     const target = await this.prisma.user.findUnique({ where: { id }, include: { roles: { include: { role: true } } } });
     if (!target) throw new NotFoundException('User not found');
     const current = target.roles.map((r) => r.role.code);
-    const targetIsStaff = current.some((r) => r === UserRole.SUPER_ADMIN || r === UserRole.ADMIN);
-    if (!isSuper && (targetIsStaff || input.roles)) throw new ForbiddenException('Only a super admin can change roles or admin accounts');
+    const targetIsStaff = current.some((r) => STAFF_ROLES.includes(r));
+    if (!isSuper && targetIsStaff) {
+      throw new ForbiddenException('Only a super admin can change staff accounts');
+    }
 
-    const losesSuper = current.includes(UserRole.SUPER_ADMIN) && ((input.roles && !input.roles.includes(UserRole.SUPER_ADMIN)) || input.isActive === false);
+    const partnerAssignable = new Set<UserRole>([UserRole.EMPLOYER, UserRole.TALENT, UserRole.JOB_PARTNER]);
+
+    if (input.roles) {
+      if (!isSuper) {
+        // Plain admins may only grant/revoke partner & customer roles — not staff.
+        const touchingStaff =
+          input.roles.some((r) => STAFF_ROLES.includes(r as UserRole)) ||
+          current.some((r) => STAFF_ROLES.includes(r) && !input.roles!.includes(r));
+        if (touchingStaff) {
+          throw new ForbiddenException('Only a super admin can assign staff roles');
+        }
+        const invalid = input.roles.filter((r) => !partnerAssignable.has(r as UserRole));
+        if (invalid.length) {
+          throw new ForbiddenException('Admins can only set Employer, Talent, or Job partner roles');
+        }
+      }
+    }
+
+    const losesSuper =
+      current.includes(UserRole.SUPER_ADMIN) &&
+      ((input.roles && !input.roles.includes(UserRole.SUPER_ADMIN)) || input.isActive === false);
     if (losesSuper) {
-      const supers = await this.prisma.userRoleAssignment.count({ where: { role: { code: UserRole.SUPER_ADMIN }, user: { isActive: true } } });
+      const supers = await this.prisma.userRoleAssignment.count({
+        where: { role: { code: UserRole.SUPER_ADMIN }, user: { isActive: true } },
+      });
       if (supers <= 1) throw new BadRequestException('Keep at least one active super admin');
     }
 
@@ -579,31 +648,64 @@ export class DashboardService {
     if (input.isActive === false) {
       await this.prisma.refreshToken.updateMany({ where: { userId: id, ...NOT_REVOKED }, data: { revokedAt: new Date() } });
     }
+
     let grantedJobPartner = false;
     if (input.roles) {
-      const wanted = [...new Set(input.roles)];
-      // Partners post jobs as employers — keep EMPLOYER when JOB_PARTNER is granted.
-      if (wanted.includes(UserRole.JOB_PARTNER) && !wanted.includes(UserRole.EMPLOYER)) {
-        wanted.push(UserRole.EMPLOYER);
+      try {
+        const wanted = [...new Set(input.roles)] as UserRole[];
+        // Partners post jobs as employers — always keep EMPLOYER with JOB_PARTNER.
+        if (wanted.includes(UserRole.JOB_PARTNER) && !wanted.includes(UserRole.EMPLOYER)) {
+          wanted.push(UserRole.EMPLOYER);
+        }
+
+        const roleRows = await this.ensureRoles(wanted);
+        const wantedSet = new Set(wanted);
+        const existing = await this.prisma.userRoleAssignment.findMany({
+          where: { userId: id },
+          include: { role: true },
+        });
+        const removeIds = existing.filter((a) => !wantedSet.has(a.role.code)).map((a) => a.id);
+        if (removeIds.length) {
+          await this.prisma.userRoleAssignment.deleteMany({ where: { id: { in: removeIds } } });
+        }
+        const have = new Set(existing.filter((a) => wantedSet.has(a.role.code)).map((a) => a.role.code));
+        for (const role of roleRows) {
+          if (have.has(role.code)) continue;
+          await this.prisma.userRoleAssignment.create({
+            data: { userId: id, roleId: role.id },
+          });
+        }
+
+        grantedJobPartner = wanted.includes(UserRole.JOB_PARTNER) && !current.includes(UserRole.JOB_PARTNER);
+        // Target user only — never touch the admin's session.
+        await this.prisma.refreshToken.updateMany({
+          where: { userId: id, ...NOT_REVOKED },
+          data: { revokedAt: new Date() },
+        });
+      } catch (error) {
+        this.logger.error(
+          `Failed to update roles for ${id}: ${error instanceof Error ? error.stack ?? error.message : String(error)}`,
+        );
+        throw new BadRequestException(
+          error instanceof Error ? error.message : 'Could not update roles. Try again.',
+        );
       }
-      const roleRows = await this.prisma.role.findMany({ where: { code: { in: wanted as UserRole[] } } });
-      await this.prisma.userRoleAssignment.deleteMany({ where: { userId: id, role: { code: { notIn: wanted as UserRole[] } } } });
-      for (const role of roleRows.filter((r) => !current.includes(r.code))) {
-        await this.prisma.userRoleAssignment.create({ data: { userId: id, roleId: role.id } });
-      }
-      grantedJobPartner = wanted.includes(UserRole.JOB_PARTNER) && !current.includes(UserRole.JOB_PARTNER);
-      // Old sign-ins carry the old roles, so make them sign in again.
-      await this.prisma.refreshToken.updateMany({ where: { userId: id, ...NOT_REVOKED }, data: { revokedAt: new Date() } });
     }
 
     if (grantedJobPartner) {
       const atsUrl = `${this.appUrl}/dashboard/ats`;
-      await this.notifications.notify([id], {
-        type: 'ats.job_partner.granted',
-        title: 'You can post jobs on Dealo',
-        body: 'Your account is now a job partner. Open Hiring to create a workspace and publish roles.',
-        link: '/dashboard/ats',
-      });
+      try {
+        await this.notifications.notify([id], {
+          type: 'ats.job_partner.granted',
+          title: 'You can post jobs on Dealo',
+          body: 'Your account is now a job partner. Open Post jobs in your dashboard to create a workspace and publish roles.',
+          link: '/dashboard/ats',
+        });
+      } catch (error) {
+        this.logger.warn(
+          `Job partner notification failed for ${target.email}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
       try {
         await this.email.send(
           jobPartnerGrantedEmail({
@@ -619,19 +721,48 @@ export class DashboardService {
       }
     }
 
-    await this.auditLog.record({
-      action: 'ADMIN_USER_UPDATED',
-      entityType: 'User',
-      entityId: id,
-      actorId: actor.id,
-      metadata: {
-        ...input,
-        previousRoles: current,
-        staff: current.some((r) => STAFF_ROLES.includes(r)),
-        grantedJobPartner,
+    try {
+      await this.auditLog.record({
+        action: 'ADMIN_USER_UPDATED',
+        entityType: 'User',
+        entityId: id,
+        actorId: actor.id,
+        metadata: {
+          ...input,
+          previousRoles: current,
+          staff: current.some((r) => STAFF_ROLES.includes(r)),
+          grantedJobPartner,
+        },
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Audit log failed after user update ${id}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+
+    const updated = await this.prisma.user.findUnique({
+      where: { id },
+      include: {
+        roles: { include: { role: true } },
+        _count: { select: { resumes: true } },
       },
     });
-    return (await this.users(actor)).find((u) => u.id === id) ?? null;
+    if (!updated) return null;
+    return {
+      id: updated.id,
+      email: updated.email,
+      firstName: updated.firstName,
+      lastName: updated.lastName,
+      avatarUrl: updated.avatarUrl,
+      authProvider: updated.authProvider,
+      isActive: updated.isActive,
+      isEmailVerified: updated.isEmailVerified,
+      lastLoginAt: updated.lastLoginAt,
+      createdAt: updated.createdAt,
+      premiumUntil: updated.premiumUntil && updated.premiumUntil > new Date() ? updated.premiumUntil : null,
+      resumes: updated._count.resumes,
+      roles: updated.roles.map((assignment) => assignment.role.code),
+    };
   }
 
   async organization(user: AuthUser) {

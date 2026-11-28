@@ -2,7 +2,6 @@ import type { ResumeData, ResumeSection, ResumeStyle } from '@dealo/shared';
 import { Fragment, type ReactNode } from 'react';
 
 import type { Prims, RStyle } from './primitives';
-import { CvIcon, HeaderArt } from './resume-art';
 import { SECTION_LABEL, contactItems, dateRange, tint, visibleSections } from './resume-content';
 
 export type TemplateProps = {
@@ -20,88 +19,19 @@ type Theme = {
   text: string;
   muted: string;
   gap: number;
-  title: (label: string, section?: ResumeSection) => ReactNode;
+  title: (label: string) => ReactNode;
   skills: 'chips' | 'inline' | 'list' | 'grid';
   onDark?: boolean;
 };
 
-/** Heading icon shown before a section title when the person turns icons on. */
-function HeadIcon({ P, data, section, color, size = 10 }: { P: Prims; data: ResumeData; section?: ResumeSection; color: string; size?: number }) {
-  if (!section || !data.design.icons) return null;
-  return <CvIcon P={P} name={section} size={size} color={color} style={{ marginRight: 5 }} />;
-}
-
-/** Inline **bold** and *italic* runs for text people format in the editor. */
-function inlineRuns(P: Prims, text: string): ReactNode[] {
-  return text
-    .split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g)
-    .filter(Boolean)
-    .map((part, i) => {
-      if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
-        return (
-          <P.Text key={i} style={{ fontWeight: BOLD }}>
-            {part.slice(2, -2)}
-          </P.Text>
-        );
-      }
-      if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) {
-        return (
-          <P.Text key={i} style={{ fontStyle: 'italic' }}>
-            {part.slice(1, -1)}
-          </P.Text>
-        );
-      }
-      return <Fragment key={i}>{part}</Fragment>;
-    });
-}
-
-/** Paragraphs and "- " bullet lines with inline formatting. */
-function RichText({ P, text, theme }: { P: Prims; text: string; theme: Theme }) {
-  const blocks: Array<{ list: boolean; lines: string[] }> = [];
-  for (const raw of text.split('\n')) {
-    const line = raw.trimEnd();
-    if (!line.trim()) {
-      blocks.push({ list: false, lines: [] });
-      continue;
-    }
-    const isItem = /^\s*[-•]\s+/.test(line);
-    const last = blocks[blocks.length - 1];
-    if (last && last.list === isItem && last.lines.length) last.lines.push(isItem ? line.replace(/^\s*[-•]\s+/, '') : line);
-    else blocks.push({ list: isItem, lines: [isItem ? line.replace(/^\s*[-•]\s+/, '') : line] });
-  }
-  return (
-    <>
-      {blocks
-        .filter((b) => b.lines.length)
-        .map((block, i) =>
-          block.list ? (
-            <P.View key={i} style={{ marginTop: i ? 3 : 0 }}>
-              {block.lines.map((line, j) => (
-                <Bullet key={j} P={P} theme={theme}>
-                  {inlineRuns(P, line)}
-                </Bullet>
-              ))}
-            </P.View>
-          ) : (
-            <P.Text key={i} style={{ lineHeight: 1.45, color: theme.text, marginTop: i ? 4 : 0 }}>
-              {inlineRuns(P, block.lines.join(' '))}
-            </P.Text>
-          ),
-        )}
-    </>
-  );
-}
-
 const BOLD = 'bold';
-/** Top margin on every page (≈ 0.55in), so text never starts against the paper's edge after a page break. */
-const PAGE_TOP = 40;
 
 function Footer({ P, branding }: { P: Prims; branding: boolean }) {
   if (!branding) return null;
   return (
     <P.View fixed style={{ position: 'absolute', bottom: 12, left: 0, right: 0, alignItems: 'center' }}>
       <P.Text style={{ fontSize: 7, color: '#94a3b8', letterSpacing: 0.5 }}>
-        Made with Dealo · dealonetwork.com/resume-builder
+        Made with Dealo · dealo.africa/resume-builder
       </P.Text>
     </P.View>
   );
@@ -167,7 +97,7 @@ function renderSection(P: Prims, data: ResumeData, section: ResumeSection, theme
   const { size, muted } = theme;
   const block = (children: ReactNode) => (
     <P.View key={section} style={{ marginBottom: theme.gap }} wrap={section !== 'summary'}>
-      {theme.title(SECTION_LABEL[section], section)}
+      {theme.title(SECTION_LABEL[section])}
       {children}
     </P.View>
   );
@@ -184,7 +114,7 @@ function renderSection(P: Prims, data: ResumeData, section: ResumeSection, theme
             paddingVertical: 1,
           }}
         >
-          <RichText P={P} text={data.summary} theme={theme} />
+          <P.Text style={{ lineHeight: 1.45, color: theme.text }}>{data.summary}</P.Text>
         </P.View>,
       );
     case 'experience':
@@ -278,16 +208,16 @@ function renderSection(P: Prims, data: ResumeData, section: ResumeSection, theme
                 theme.skills === 'grid'
                   ? { width: '48%', flexDirection: 'row', paddingVertical: 2 }
                   : {
-                      paddingVertical: 2.5,
-                      paddingHorizontal: 7,
-                      borderRadius: 4,
-                      borderWidth: 0.8,
-                      borderStyle: 'solid',
-                      borderColor: theme.onDark ? 'rgba(255,255,255,0.25)' : tint(theme.accent, 0.72),
-                      backgroundColor: theme.onDark ? 'rgba(255,255,255,0.14)' : tint(theme.accent, 0.92),
-                      marginBottom: 3,
-                      marginRight: 4,
-                    }
+                    paddingVertical: 2.5,
+                    paddingHorizontal: 7,
+                    borderRadius: 4,
+                    borderWidth: 0.8,
+                    borderStyle: 'solid',
+                    borderColor: theme.onDark ? 'rgba(255,255,255,0.25)' : tint(theme.accent, 0.72),
+                    backgroundColor: theme.onDark ? 'rgba(255,255,255,0.14)' : tint(theme.accent, 0.92),
+                    marginBottom: 3,
+                    marginRight: 4,
+                  }
               }
             >
               {theme.skills === 'grid' ? <P.Text style={{ width: 9, color: theme.accent }}>•</P.Text> : null}
@@ -352,11 +282,7 @@ function renderSection(P: Prims, data: ResumeData, section: ResumeSection, theme
                 {p.name}
                 {p.link ? <P.Text style={{ fontWeight: 'normal', color: muted, fontSize: size - 0.8 }}>{`  ${p.link.replace(/^https?:\/\//, '')}`}</P.Text> : null}
               </P.Text>
-              {p.description ? (
-                <P.View style={{ marginTop: 1 }}>
-                  <RichText P={P} text={p.description} theme={theme} />
-                </P.View>
-              ) : null}
+              {p.description ? <P.Text style={{ lineHeight: 1.4, marginTop: 1 }}>{p.description}</P.Text> : null}
             </P.View>
           )),
       );
@@ -387,7 +313,6 @@ function Contacts({
   center,
   size,
   capsule,
-  iconColor,
 }: {
   P: Prims;
   data: ResumeData;
@@ -395,12 +320,9 @@ function Contacts({
   center?: boolean;
   size: number;
   capsule?: boolean;
-  iconColor?: string;
 }) {
   const items = contactItems(data.personal);
   if (!items.length) return null;
-  const icon = (kind: (typeof items)[number]['kind']) =>
-    data.design.icons ? <CvIcon P={P} name={kind} size={size + 0.5} color={iconColor ?? color} style={{ marginRight: 3.5 }} /> : null;
   return (
     <P.View
       style={{
@@ -416,8 +338,6 @@ function Contacts({
           {capsule ? (
             <P.View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
                 backgroundColor: 'rgba(255,255,255,0.18)',
                 borderRadius: 4,
                 paddingHorizontal: 7,
@@ -426,7 +346,6 @@ function Contacts({
                 marginBottom: 4,
               }}
             >
-              {icon(item.kind)}
               {item.href ? (
                 <P.Link href={item.href} style={{ fontSize: size, color, fontWeight: BOLD }}>
                   {item.text}
@@ -437,7 +356,6 @@ function Contacts({
             </P.View>
           ) : (
             <P.View style={{ flexDirection: 'row', alignItems: 'center', marginRight: center ? 0 : 10 }}>
-              {icon(item.kind)}
               {item.href ? (
                 <P.Link href={item.href} style={{ fontSize: size, color }}>
                   {item.text}
@@ -468,16 +386,14 @@ function Classic({ P, data, style, family, branding }: TemplateProps) {
     muted: '#475569',
     gap: 15,
     skills: 'inline',
-    title: (label, section) => (
-      <P.View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: tint(style.accentColor, 0.55), paddingBottom: 3, marginBottom: 7 }}>
-        <HeadIcon P={P} data={data} section={section} color={style.accentColor} />
+    title: (label) => (
+      <P.View style={{ borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: tint(style.accentColor, 0.55), paddingBottom: 3, marginBottom: 7 }}>
         <P.Text style={{ fontSize: 10, fontWeight: BOLD, letterSpacing: 1.2, textTransform: 'uppercase', color: style.accentColor }}>{label}</P.Text>
       </P.View>
     ),
   };
   return (
     <P.Page style={{ fontFamily: family, fontSize: theme.size, color: theme.text, lineHeight: 1.38, paddingTop: 46, paddingBottom: 48, paddingHorizontal: 54 }}>
-      <HeaderArt P={P} art={data.design.art} color={style.accentColor} />
       <P.View style={{ alignItems: 'center', marginBottom: 20 }}>
         <P.Text style={{ fontSize: 23, fontWeight: BOLD, color: '#0f172a', textAlign: 'center', letterSpacing: 0.2 }}>{name(data)}</P.Text>
         {data.personal.headline ? (
@@ -485,7 +401,7 @@ function Classic({ P, data, style, family, branding }: TemplateProps) {
             {data.personal.headline}
           </P.Text>
         ) : null}
-        <Contacts P={P} data={data} color={theme.muted} iconColor={style.accentColor} center size={8.5} />
+        <Contacts P={P} data={data} color={theme.muted} center size={8.5} />
       </P.View>
       {visibleSections(data).map((s) => renderSection(P, data, s, theme))}
       <Footer P={P} branding={branding} />
@@ -503,7 +419,7 @@ function Modern({ P, data, style, family, branding }: TemplateProps) {
     muted: '#64748b',
     gap: 16,
     skills: 'chips',
-    title: (label, section) => (
+    title: (label) => (
       <P.View
         style={{
           flexDirection: 'row',
@@ -516,7 +432,6 @@ function Modern({ P, data, style, family, branding }: TemplateProps) {
         }}
       >
         <P.View style={{ width: 4, height: 12, backgroundColor: style.accentColor, borderRadius: 2, marginRight: 6 }} />
-        <HeadIcon P={P} data={data} section={section} color={style.accentColor} />
         <P.Text style={{ fontSize: 10.5, fontWeight: BOLD, letterSpacing: 0.6, textTransform: 'uppercase', color: '#0f172a' }}>
           {label}
         </P.Text>
@@ -524,15 +439,14 @@ function Modern({ P, data, style, family, branding }: TemplateProps) {
     ),
   };
   return (
-    <P.Page style={{ fontFamily: family, fontSize: theme.size, color: theme.text, lineHeight: 1.38, paddingTop: PAGE_TOP, paddingBottom: 48 }}>
-      {/* The banner runs to the top edge; the page's top margin applies from page 2 on. */}
+    <P.Page style={{ fontFamily: family, fontSize: theme.size, color: theme.text, lineHeight: 1.38, paddingBottom: 48 }}>
+      {/* Top Hero Banner with generous internal margins */}
       <P.View
         style={{
           backgroundColor: style.accentColor,
           paddingHorizontal: 52,
           paddingTop: 36,
           paddingBottom: 24,
-          marginTop: -PAGE_TOP,
           marginBottom: 20,
         }}
       >
@@ -576,7 +490,6 @@ function Modern({ P, data, style, family, branding }: TemplateProps) {
           <Contacts P={P} data={data} color="#ffffff" capsule size={8.5} />
         </P.View>
       </P.View>
-      <HeaderArt P={P} art={data.design.art} color="#ffffff" width={170} />
 
       {/* Body Content with 52pt left & right margins */}
       <P.View style={{ paddingHorizontal: 52, paddingBottom: 20 }}>
@@ -598,9 +511,8 @@ function Executive({ P, data, style, family, branding }: TemplateProps) {
     ...base,
     gap: 16,
     skills: 'list',
-    title: (label, section) => (
-      <P.View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: tint(style.accentColor, 0.8), paddingBottom: 3, marginBottom: 7 }}>
-        <HeadIcon P={P} data={data} section={section} color={style.accentColor} />
+    title: (label) => (
+      <P.View style={{ borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: tint(style.accentColor, 0.8), paddingBottom: 3, marginBottom: 7 }}>
         <P.Text style={{ fontSize: 10.5, fontWeight: BOLD, color: style.accentColor, letterSpacing: 0.5, textTransform: 'uppercase' }}>
           {label}
         </P.Text>
@@ -611,9 +523,8 @@ function Executive({ P, data, style, family, branding }: TemplateProps) {
     ...base,
     gap: 16,
     skills: 'chips',
-    title: (label, section) => (
-      <P.View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: tint(style.accentColor, 0.75), paddingBottom: 3, marginBottom: 6 }}>
-        <HeadIcon P={P} data={data} section={section} color={style.accentColor} size={9} />
+    title: (label) => (
+      <P.View style={{ borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: tint(style.accentColor, 0.75), paddingBottom: 3, marginBottom: 6 }}>
         <P.Text style={{ fontSize: 8.5, fontWeight: BOLD, color: style.accentColor, letterSpacing: 1.1, textTransform: 'uppercase' }}>
           {label}
         </P.Text>
@@ -623,8 +534,7 @@ function Executive({ P, data, style, family, branding }: TemplateProps) {
   const sections = visibleSections(data);
   const contacts = contactItems(data.personal);
   return (
-    <P.Page style={{ fontFamily: family, fontSize: base.size, color: base.text, lineHeight: 1.38, flexDirection: 'row', paddingTop: PAGE_TOP, paddingBottom: 44 }}>
-      <HeaderArt P={P} art={data.design.art} color={style.accentColor} width={160} />
+    <P.Page style={{ fontFamily: family, fontSize: base.size, color: base.text, lineHeight: 1.38, flexDirection: 'row', paddingBottom: 44 }}>
       {/* Background Left Sidebar */}
       <P.View
         fixed
@@ -642,7 +552,7 @@ function Executive({ P, data, style, family, branding }: TemplateProps) {
       />
 
       {/* Sidebar Content with generous padding */}
-      <P.View style={{ width: 196, paddingHorizontal: 22 }}>
+      <P.View style={{ width: 196, paddingTop: 40, paddingHorizontal: 22 }}>
         {/* Monogram */}
         <P.View style={{ alignItems: 'center', marginBottom: 18 }}>
           <P.View
@@ -673,8 +583,6 @@ function Executive({ P, data, style, family, branding }: TemplateProps) {
               <P.View
                 key={c.text}
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
                   marginBottom: 4,
                   backgroundColor: '#ffffff',
                   borderRadius: 4,
@@ -685,7 +593,6 @@ function Executive({ P, data, style, family, branding }: TemplateProps) {
                   borderColor: tint(style.accentColor, 0.8),
                 }}
               >
-                {data.design.icons ? <CvIcon P={P} name={c.kind} size={8.5} color={style.accentColor} style={{ marginRight: 4 }} /> : null}
                 {c.href ? (
                   <P.Link href={c.href} style={{ fontSize: 8, color: '#334155' }}>
                     {c.text}
@@ -701,7 +608,7 @@ function Executive({ P, data, style, family, branding }: TemplateProps) {
       </P.View>
 
       {/* Main Column Content with generous padding */}
-      <P.View style={{ flex: 1, paddingLeft: 28, paddingRight: 50, paddingBottom: 24 }}>
+      <P.View style={{ flex: 1, paddingTop: 40, paddingLeft: 28, paddingRight: 50, paddingBottom: 24 }}>
         <P.View
           style={{
             marginBottom: 18,
@@ -739,18 +646,16 @@ function Minimal({ P, data, style, family, branding }: TemplateProps) {
   };
   return (
     <P.Page style={{ fontFamily: family, fontSize: theme.size, color: theme.text, lineHeight: 1.4, paddingTop: 52, paddingBottom: 52, paddingHorizontal: 54 }}>
-      <HeaderArt P={P} art={data.design.art} color={style.accentColor} />
       <P.View style={{ marginBottom: 26, borderBottomWidth: 1.5, borderBottomStyle: 'solid', borderBottomColor: '#18181b', paddingBottom: 14 }}>
         <P.Text style={{ fontSize: 26, fontWeight: BOLD, color: '#18181b', letterSpacing: -0.4 }}>{name(data)}</P.Text>
         {data.personal.headline ? <P.Text style={{ fontSize: 11, color: style.accentColor, marginTop: 4 }}>{data.personal.headline}</P.Text> : null}
-        <Contacts P={P} data={data} color={theme.muted} iconColor={style.accentColor} size={8.5} />
+        <Contacts P={P} data={data} color={theme.muted} size={8.5} />
       </P.View>
       {visibleSections(data).map((s) => (
         <P.View key={s} style={{ flexDirection: 'row', borderTopWidth: 0.6, borderTopStyle: 'solid', borderTopColor: '#e4e4e7', paddingTop: 10, marginBottom: 12 }}>
-          <P.View style={{ width: 100, flexDirection: 'row', alignItems: 'flex-start', paddingRight: 10 }}>
-            <HeadIcon P={P} data={data} section={s} color={style.accentColor} size={9} />
-            <P.Text style={{ flex: 1, fontSize: 8.5, fontWeight: BOLD, letterSpacing: 1.1, textTransform: 'uppercase', color: style.accentColor }}>{SECTION_LABEL[s]}</P.Text>
-          </P.View>
+          <P.Text style={{ width: 100, fontSize: 8.5, fontWeight: BOLD, letterSpacing: 1.1, textTransform: 'uppercase', color: style.accentColor, paddingRight: 10 }}>
+            {SECTION_LABEL[s]}
+          </P.Text>
           <P.View style={{ flex: 1 }}>{renderSection(P, data, s, { ...theme, gap: 0 })}</P.View>
         </P.View>
       ))}
@@ -769,9 +674,8 @@ function Artisan({ P, data, style, family, branding }: TemplateProps) {
     muted: '#64748b',
     gap: 15,
     skills: 'grid',
-    title: (label, section) => (
-      <P.View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1.8, borderBottomStyle: 'solid', borderBottomColor: style.accentColor, paddingBottom: 3, marginBottom: 7 }}>
-        <HeadIcon P={P} data={data} section={section} color={style.accentColor} />
+    title: (label) => (
+      <P.View style={{ borderBottomWidth: 1.8, borderBottomStyle: 'solid', borderBottomColor: style.accentColor, paddingBottom: 3, marginBottom: 7 }}>
         <P.Text style={{ fontSize: 10.5, fontWeight: BOLD, color: '#0f172a', letterSpacing: 0.5, textTransform: 'uppercase' }}>
           {label}
         </P.Text>
@@ -785,7 +689,6 @@ function Artisan({ P, data, style, family, branding }: TemplateProps) {
     <P.Page style={{ fontFamily: family, fontSize: theme.size, color: theme.text, lineHeight: 1.38, paddingTop: 40, paddingBottom: 48, paddingHorizontal: 52 }}>
       {/* Decorative Top Accent Stripe */}
       <P.View fixed style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, backgroundColor: style.accentColor }} />
-      <HeaderArt P={P} art={data.design.art} color={style.accentColor} />
 
       <P.View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
         <P.View style={{ flex: 1, paddingRight: 16 }}>
@@ -797,7 +700,7 @@ function Artisan({ P, data, style, family, branding }: TemplateProps) {
       </P.View>
 
       <P.View style={{ borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: '#e2e8f0', paddingTop: 6, marginBottom: 14 }}>
-        <Contacts P={P} data={data} color={theme.muted} iconColor={style.accentColor} size={8.5} />
+        <Contacts P={P} data={data} color={theme.muted} size={8.5} />
       </P.View>
 
       {/* Prominent Trade Licences & Certifications Banner */}
@@ -826,9 +729,8 @@ function Compact({ P, data, style, family, branding }: TemplateProps) {
     muted: '#64748b',
     gap: 11,
     skills: 'chips',
-    title: (label, section) => (
-      <P.View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: tint(style.accentColor, 0.7), paddingBottom: 2, marginBottom: 5 }}>
-        <HeadIcon P={P} data={data} section={section} color={style.accentColor} size={9} />
+    title: (label) => (
+      <P.View style={{ borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: tint(style.accentColor, 0.7), paddingBottom: 2, marginBottom: 5 }}>
         <P.Text style={{ fontSize: 8.5, fontWeight: BOLD, letterSpacing: 0.8, textTransform: 'uppercase', color: style.accentColor }}>{label}</P.Text>
       </P.View>
     ),
@@ -836,8 +738,7 @@ function Compact({ P, data, style, family, branding }: TemplateProps) {
   const sections = visibleSections(data);
   const left: ResumeSection[] = ['summary', 'experience', 'projects'];
   return (
-    <P.Page style={{ fontFamily: family, fontSize: theme.size, color: theme.text, lineHeight: 1.32, paddingTop: PAGE_TOP, paddingBottom: 40, paddingHorizontal: 46 }}>
-      <HeaderArt P={P} art={data.design.art} color={style.accentColor} width={150} />
+    <P.Page style={{ fontFamily: family, fontSize: theme.size, color: theme.text, lineHeight: 1.32, paddingTop: 34, paddingBottom: 38, paddingHorizontal: 44 }}>
       <P.View
         style={{
           flexDirection: 'row',
@@ -857,10 +758,9 @@ function Compact({ P, data, style, family, branding }: TemplateProps) {
         </P.View>
         <P.View style={{ width: 190, alignItems: 'flex-end' }}>
           {contactItems(data.personal).map((c) => (
-            <P.View key={c.text} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
-              {data.design.icons ? <CvIcon P={P} name={c.kind} size={8} color={style.accentColor} style={{ marginRight: 3 }} /> : null}
-              <P.Text style={{ fontSize: 8, color: theme.muted, textAlign: 'right' }}>{c.text}</P.Text>
-            </P.View>
+            <P.Text key={c.text} style={{ fontSize: 8, color: theme.muted, textAlign: 'right' }}>
+              {c.text}
+            </P.Text>
           ))}
         </P.View>
       </P.View>
@@ -880,6 +780,8 @@ export const TEMPLATE_COMPONENTS: Record<ResumeStyle['template'], (p: TemplatePr
   minimal: Minimal,
   artisan: Artisan,
   compact: Compact,
+  ivy: Executive,
+  boardroom: Classic,
 };
 
 // ------------------------------------------------------------- Cover letter

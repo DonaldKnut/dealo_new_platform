@@ -39,7 +39,7 @@ export function JobCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 8) * 0.03, duration: 0.25 }}
       className={cn(
-        'group relative rounded-2xl border bg-surface-elevated p-3 transition-all duration-200 min-[340px]:p-4',
+        'group relative rounded-2xl border bg-surface-elevated p-3.5 transition-all duration-200 min-[340px]:p-4 sm:p-5',
         active
           ? 'border-brand shadow-[0_14px_34px_-18px_color-mix(in_srgb,var(--brand)_70%,transparent)] ring-1 ring-brand/30'
           : 'border-border hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg',
@@ -94,7 +94,6 @@ export function JobCard({
             {job.category ? <span className="hidden max-w-[10rem] truncate rounded-full border border-border px-2 py-0.5 text-[11px] text-muted min-[400px]:inline">{job.category}</span> : null}
             <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-muted">
               <Clock className="h-3 w-3" /> {postedAgo(job.postedAt)}
-              <span className="hidden min-[340px]:inline">· {job.source.name}</span>
             </span>
           </div>
         </div>

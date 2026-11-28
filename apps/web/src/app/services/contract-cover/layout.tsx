@@ -5,10 +5,10 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   path: '/services/contract-cover',
-  title: 'Temp & contract cover — day rates for trades and office',
+  title: 'Day-rate temps — clear daily rates for trades and office',
   description:
-    'Short-term cover for skilled trades and office roles in Nigeria. Day rates plus clear Dealo mark-up. Built for absences, peaks, and repeat bookings.',
-  keywords: ['temp staffing Nigeria', 'contract cover trades', 'day rate workers Lagos', 'short office cover'],
+    'Need cover for a few days? Trades and office temps at a clear daily rate across Nigeria. Built for absences, peaks, and repeat bookings.',
+  keywords: ['day-rate temps Nigeria', 'temp staffing Lagos', 'day rate workers Nigeria', 'short office cover'],
 });
 
 export default function ContractCoverLayout({ children }: { children: React.ReactNode }) {
@@ -17,7 +17,7 @@ export default function ContractCoverLayout({ children }: { children: React.Reac
       <BreadcrumbsJsonLd
         items={[
           { name: 'Services', path: '/services' },
-          { name: 'Temp & contract cover', path: '/services/contract-cover' },
+          { name: 'Day-rate temps', path: '/services/contract-cover' },
         ]}
       />
       {children}

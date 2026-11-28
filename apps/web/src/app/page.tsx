@@ -1,52 +1,51 @@
 import type { Metadata } from 'next';
 
-import { pageMetadata } from '@/lib/seo';
-import { AudienceSplit } from '@/components/marketing/audience-split';
-import { CoverageScope } from '@/components/marketing/coverage-scope';
+import {
+  HomeChecks,
+  HomeHero,
+  HomeHow,
+  HomeJobAgentPromo,
+  HomeResumePromo,
+  HomeRoles,
+  HomeSeekers,
+} from '@/components/home/home-sections';
+import { HomeTestimonials } from '@/components/home/home-testimonials';
 import { CtaBanner } from '@/components/marketing/cta-banner';
-import { HeroSection } from '@/components/marketing/hero-section';
-import { HomeStats } from '@/components/marketing/home-stats';
-import { JobAgentPromo } from '@/components/marketing/job-agent-promo';
-import { JobBoardPromo } from '@/components/marketing/job-board-promo';
-import { MarqueeStrip } from '@/components/marketing/marquee-strip';
-import { ProcessRail } from '@/components/marketing/process-rail';
-import { ResumeBuilderPromo } from '@/components/marketing/resume-builder-promo';
-import { ServiceSpotlight } from '@/components/marketing/service-spotlight';
-import { TalentShowcaseGrid } from '@/components/marketing/talent-showcase-grid';
+import { pageMetadata } from '@/lib/seo';
+
+const TITLE = 'Dealo — Hire verified office staff & skilled trades in Nigeria';
 
 export const metadata: Metadata = {
   ...pageMetadata({
     path: '/',
-    title: 'Dealo — Jobs in Nigeria, AI Job Agent & checked hiring',
+    title: TITLE,
     description:
-      'Find jobs in Lagos and across Nigeria, apply with one CV, or hire checked office staff and skilled trades. AI Job Agent plus real recruiters — shortlists in 48 hours.',
+      'Hire office staff and skilled tradespeople you can trust. Every person is checked by our team (ID, home address, medical, past jobs) and trained before they start. Shortlist in 48 hours, free replacement for 90 days.',
     keywords: [
-      'jobs in Nigeria',
-      'jobs in Lagos',
-      'hire talent Nigeria',
-      'AI job agent Nigeria',
+      'hire staff Nigeria',
+      'verified workers Lagos',
       'recruitment agency Lagos',
       'skilled trades staffing',
-      'CV builder Nigeria',
+      'office staff recruitment Nigeria',
+      'background checked staff',
+      'jobs in Nigeria',
     ],
   }),
-  title: { absolute: 'Dealo — Jobs in Nigeria, AI Job Agent & checked hiring' },
+  title: { absolute: TITLE },
 };
 
+/** Business hiring story first; resume sits after checks, Job Agent near the end. */
 export default function HomePage() {
   return (
     <div>
-      <HeroSection />
-      <MarqueeStrip />
-      <HomeStats />
-      <JobAgentPromo />
-      <JobBoardPromo />
-      <ResumeBuilderPromo />
-      <CoverageScope />
-      <ServiceSpotlight />
-      <TalentShowcaseGrid />
-      <ProcessRail />
-      <AudienceSplit />
+      <HomeHero />
+      <HomeChecks />
+      <HomeResumePromo />
+      <HomeRoles />
+      <HomeHow />
+      <HomeTestimonials />
+      <HomeSeekers />
+      <HomeJobAgentPromo />
       <CtaBanner />
     </div>
   );

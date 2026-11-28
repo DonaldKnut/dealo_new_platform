@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { useLocale } from '@/components/i18n/locale-context';
+import { cn } from '@/lib/utils';
 
 const LISTINGS = [
   { title: 'Finance Officer', company: 'Lagos Logistics', place: 'Ikeja · Hybrid', tag: 'Easy Apply', pay: '₦350k–450k' },
@@ -111,10 +112,12 @@ export function JobBoardPromo() {
                       animate={{
                         opacity: on ? 1 : 0.55,
                         scale: on ? 1 : 0.985,
-                        borderColor: on ? 'color-mix(in srgb, var(--brand) 35%, transparent)' : 'var(--border)',
                       }}
                       transition={{ duration: 0.35 }}
-                      className="rounded-xl border bg-surface px-3 py-2.5 min-[360px]:px-3.5 min-[360px]:py-3"
+                      className={cn(
+                        'rounded-xl border bg-surface px-3 py-2.5 min-[360px]:px-3.5 min-[360px]:py-3',
+                        on ? 'border-[#0f766e59] dark:border-[#7cff4d59]' : 'border-border',
+                      )}
                     >
                       <div className="flex items-start gap-2.5">
                         <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.06] text-[11px] font-bold text-foreground">

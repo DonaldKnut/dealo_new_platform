@@ -55,7 +55,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
           objectPosition="center 18%"
           sizes="(max-width: 1024px) 0px, 50vw"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071f14]/92 via-[#071f14]/55 to-[#071f14]/35" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071f14]/94 via-[#071f14]/58 to-[#071f14]/30" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_20%,color-mix(in_srgb,var(--accent)_35%,transparent),transparent_50%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_85%,color-mix(in_srgb,var(--brand)_28%,transparent),transparent_55%)]" />
         <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.18)_1px,transparent_0)] [background-size:22px_22px]" />
 
         <div className="relative z-10 flex h-full flex-col justify-between p-8 xl:p-10">
@@ -70,13 +72,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.45 }}
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime-100">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
                   {slide.eyebrow}
                 </p>
                 <h2 className="mt-4 font-display text-3xl leading-tight xl:text-4xl">
                   {slide.title}
                 </h2>
-                <p className="mt-4 text-sm leading-relaxed text-lime-50/90 xl:text-base">
+                <p className="mt-4 text-sm leading-relaxed text-white/85 xl:text-base">
                   {slide.body}
                 </p>
               </motion.div>
@@ -89,7 +91,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
                   type="button"
                   aria-label={`Show slide ${i + 1}`}
                   className={`h-1.5 rounded-full transition-all ${
-                    i === index ? 'w-8 bg-white' : 'w-3 bg-white/35'
+                    i === index ? 'w-8 bg-brand' : 'w-3 bg-white/35'
                   }`}
                   onClick={() => setIndex(i)}
                 />
@@ -101,9 +103,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <section className="relative flex h-svh min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Desktop chrome — unchanged */}
-        <div className="hidden shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 min-[340px]:px-5 sm:px-8 lg:flex">
+      <section className="section-atmosphere relative flex h-svh min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="relative z-10 hidden shrink-0 items-center justify-between gap-3 border-b border-border/80 px-4 py-3 min-[340px]:px-5 sm:px-8 lg:flex">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-foreground"
@@ -114,13 +115,14 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <ThemeToggle />
         </div>
 
-        {/* Mobile: minimal top bar — theme only; logo lives in the header block */}
-        <div className="flex shrink-0 items-center justify-end px-4 pt-3 lg:hidden">
+        <div className="relative z-10 flex shrink-0 items-center justify-end px-4 pt-3 lg:hidden">
           <ThemeToggle />
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 min-[340px]:px-6 sm:px-8 sm:py-10 lg:py-10">
-          <div className="mx-auto w-full max-w-md pb-10 lg:pb-10">{children}</div>
+        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 min-[340px]:px-6 sm:px-8 sm:py-10 lg:py-10">
+          <div className="mx-auto w-full max-w-md py-1 sm:py-2">
+            {children}
+          </div>
         </div>
       </section>
     </div>

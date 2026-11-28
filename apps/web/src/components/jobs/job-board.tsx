@@ -1,6 +1,14 @@
 'use client';
 
-import { JOB_BOARD_TYPES, type JobBoardType, type JobListing, type JobListingDetail, type JobSearchResult } from '@dealo/shared';
+import {
+  JOB_BOARD_TYPES,
+  JOB_TRACK_IDS,
+  type JobBoardType,
+  type JobListing,
+  type JobListingDetail,
+  type JobSearchResult,
+  type JobTrackId,
+} from '@dealo/shared';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -33,6 +41,7 @@ import { cn } from '@/lib/utils';
 import { ApplyModal } from './apply-modal';
 import { JobCard, JobCardSkeleton } from './job-card';
 import { JobDetail } from './job-detail';
+import { JobTracksGrid } from './job-tracks-grid';
 
 const DATE_OPTIONS = [
   { value: '', label: 'Any time' },
@@ -42,19 +51,21 @@ const DATE_OPTIONS = [
   { value: '30', label: 'Last 30 days' },
 ];
 
-const POPULAR = ['Customer service', 'Sales', 'Software engineer', 'Accountant', 'Marketing', 'Electrician', 'Driver', 'Data analyst'];
+const POPULAR = ['Customer service', 'Sales', 'Software engineer', 'Accountant'];
 
 function filtersFrom(params: URLSearchParams): JobFilters {
   const type = params.get('type');
   const days = Number(params.get('days'));
   const scope = params.get('scope');
   const remote = params.get('remote');
+  const track = params.get('track');
   return {
     q: params.get('q') ?? undefined,
     location: params.get('location') ?? undefined,
     remote: remote === 'true' || remote === 'false' ? remote : undefined,
     type: type && (JOB_BOARD_TYPES as readonly string[]).includes(type) ? (type as JobBoardType) : undefined,
     category: params.get('category') ?? undefined,
+    track: track && (JOB_TRACK_IDS as readonly string[]).includes(track) ? (track as JobTrackId) : undefined,
     days: days > 0 ? days : undefined,
     scope: scope === 'dealo' || scope === 'external' ? scope : 'all',
   };
@@ -334,16 +345,16 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
       {/* ------------------------------------------------------------ hero */}
       <section
         className={cn(
-          'relative overflow-hidden',
+          'relative isolate overflow-hidden',
           embedded
             ? 'rounded-[1.5rem] border border-border bg-surface-elevated/80 pb-5 pt-5 min-[340px]:pb-6 min-[340px]:pt-6'
-            : 'border-b border-border bg-[radial-gradient(ellipse_at_top,var(--hero-glow),transparent_60%)] pb-8 pt-6 sm:pb-12 sm:pt-8',
+            : 'bg-[#071f14] pb-8 pt-6 text-white sm:pb-12 sm:pt-8',
         )}
       >
         {!embedded ? (
           <>
-            <div aria-hidden className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-brand/20 blur-3xl" />
-            <div aria-hidden className="pointer-events-none absolute -left-20 bottom-0 h-56 w-56 rounded-full bg-emerald-300/20 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_10%,rgba(124,255,77,0.16),transparent_34%),radial-gradient(ellipse_at_8%_94%,rgba(20,184,166,0.16),transparent_42%)]" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.1] [background-image:linear-gradient(rgba(255,255,255,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
           </>
         ) : (
           <div aria-hidden className="pointer-events-none absolute -right-16 top-0 h-40 w-40 rounded-full bg-brand/15 blur-3xl" />
@@ -366,10 +377,10 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
               <TypewriterHeadline
                 text="Jobs in Nigeria. Apply in one tap."
                 highlight="Apply in one tap."
-                className="display-title mt-3 max-w-3xl text-[1.9rem] leading-[1.05] text-foreground min-[340px]:text-4xl sm:text-5xl lg:text-6xl"
+                className="display-title mt-3 max-w-3xl text-[1.9rem] leading-[1.05] text-white min-[340px]:text-4xl sm:text-5xl lg:text-6xl"
                 speedMs={24}
               />
-              <p className="mt-4 max-w-2xl text-sm text-muted min-[340px]:text-base sm:text-lg">
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/65 min-[340px]:text-base sm:text-lg">
                 Lagos, Abuja, Port Harcourt, Ibadan, and remote — Dealo Easy Apply plus trusted boards. Use your Dealo CV, track every send, or let Job Agent hunt overnight.
               </p>
             </>
@@ -379,7 +390,7 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
             onSubmit={submitSearch}
             className={cn(
               'mt-5 flex flex-col gap-2 rounded-[1.4rem] border border-border bg-surface-elevated/90 p-2 backdrop-blur md:flex-row md:items-center md:rounded-full md:p-2',
-              embedded ? 'mt-4 shadow-sm' : 'mt-6 shadow-[0_24px_60px_-28px_rgba(4,47,46,0.45)] sm:mt-8',
+              embedded ? 'mt-4 shadow-sm' : 'mt-6 border-white/60 bg-white p-2 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65)] sm:mt-8',
             )}
           >
             <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 py-2.5 focus-within:bg-surface">
@@ -403,14 +414,18 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
             </button>
           </form>
 
-          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+          <div className="scrollbar-none mt-4 flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
               aria-pressed={/^nigeria$/i.test(filters.location ?? '')}
               onClick={() => setParams({ location: /^nigeria$/i.test(filters.location ?? '') ? undefined : 'Nigeria' })}
               className={cn(
                 'mr-1 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition',
-                /^nigeria$/i.test(filters.location ?? '') ? 'border-brand bg-brand text-white dark:text-[#071f14]' : 'border-brand/40 bg-brand-soft text-brand hover:border-brand',
+                /^nigeria$/i.test(filters.location ?? '')
+                  ? 'border-[#9dff6b] bg-[#9dff6b] text-[#071f14]'
+                  : embedded
+                    ? 'border-brand/40 bg-brand-soft text-brand hover:border-brand'
+                    : 'border-white/20 bg-white/[0.06] text-white/85 hover:border-[#9dff6b]/60 hover:text-[#c8ffad]',
               )}
             >
               <span aria-hidden className="inline-flex h-3 w-4 overflow-hidden rounded-[2px]">
@@ -420,43 +435,55 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
               </span>
               Jobs in Nigeria
             </button>
-            <span className="mr-1 text-xs text-muted">Popular:</span>
+            <span className={cn('mr-1 shrink-0 text-xs', embedded ? 'text-muted' : 'text-white/45')}>Popular:</span>
             {POPULAR.map((term) => (
               <button
                 key={term}
                 type="button"
                 onClick={() => setParams({ q: term })}
-                className="rounded-full border border-border bg-surface-elevated/70 px-2.5 py-1 text-xs text-foreground transition hover:border-brand hover:text-brand"
+                className={cn(
+                  'shrink-0 rounded-full border px-2.5 py-1 text-xs transition',
+                  embedded
+                    ? 'border-border bg-surface-elevated/70 text-foreground hover:border-brand hover:text-brand'
+                    : 'border-white/15 bg-white/[0.04] text-white/75 hover:border-[#9dff6b]/50 hover:text-[#c8ffad]',
+                )}
               >
                 {term}
               </button>
             ))}
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
+          <div className={cn('mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs', embedded ? 'text-muted' : 'text-white/55')}>
             <span className="inline-flex items-center gap-1.5">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              <strong className="font-semibold text-foreground tabular-nums">{result ? result.total.toLocaleString() : '…'}</strong> open jobs
+              <strong className={cn('font-semibold tabular-nums', embedded ? 'text-foreground' : 'text-white')}>{result ? result.total.toLocaleString() : '…'}</strong> open jobs
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-brand" /> Easy apply on Dealo jobs
+              <Zap className={cn('h-3.5 w-3.5', embedded ? 'text-brand' : 'text-[#9dff6b]')} /> Easy apply on Dealo jobs
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-brand" /> Email apply when the listing names an inbox
+              <Zap className={cn('h-3.5 w-3.5', embedded ? 'text-brand' : 'text-[#9dff6b]')} /> Email apply when the listing names an inbox
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Globe2 className="h-3.5 w-3.5 text-brand" /> Also from trusted job sites in Nigeria and worldwide
+              <Globe2 className={cn('h-3.5 w-3.5', embedded ? 'text-brand' : 'text-[#9dff6b]')} /> Also from trusted job sites in Nigeria and worldwide
             </span>
           </div>
         </div>
       </section>
 
+      <div className={cn(shell, embedded ? 'pt-5' : 'pt-8')}>
+        <JobTracksGrid
+          activeTrack={filters.track}
+          onSelect={(trackId) => setParams({ track: trackId, q: undefined, category: undefined, type: trackId === 'internship' ? 'INTERNSHIP' : undefined })}
+        />
+      </div>
+
       {/* -------------------------------------------------------- featured */}
       {isDefault && featured.length ? (
-        <section className={cn(shell, embedded ? 'pt-5' : 'pt-8')}>
+        <section className={cn(shell, embedded ? 'pt-5' : 'pt-6')}>
           <div className="flex items-end justify-between gap-3">
             <div>
               <p className="eyebrow inline-flex items-center gap-1.5">
@@ -515,14 +542,14 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
           {loading ? 'Searching…' : result ? `${result.total.toLocaleString()} ${result.total === 1 ? 'job' : 'jobs'}${filters.q ? ` for “${filters.q}”` : ''}` : ''}
         </p>
 
-        <div className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <div className="min-w-0 space-y-3">
+        <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-7 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] xl:gap-8">
+          <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
             {loading ? (
               Array.from({ length: 6 }, (_, i) => <JobCardSkeleton key={i} />)
             ) : items.length ? (
               <>
                 {items.map((job, index) => (
-                  <div key={job.id}>
+                  <div key={job.id} className="flex flex-col gap-4 sm:gap-5">
                     <JobCard
                       job={job}
                       index={index}

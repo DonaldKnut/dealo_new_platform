@@ -78,12 +78,12 @@ export function OrganizationJsonLd() {
       },
       {
         '@type': 'Service',
-        name: 'Temp and contract cover',
+        name: 'Day-rate temps',
         serviceType: 'Temporary staffing',
         provider: { '@id': `${APP_URL}/#organization` },
         areaServed: ['Nigeria', 'Africa'],
         description:
-          'Day-rate cover for skilled trades and short office roles with clear mark-up.',
+          'Need cover for a few days? Trades and office temps at a clear daily rate.',
         url: `${APP_URL}/services/contract-cover`,
       },
       {

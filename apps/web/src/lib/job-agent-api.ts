@@ -12,6 +12,19 @@ import { apiFetch, apiUpload } from '@/lib/api';
 
 export type JobAgentMatchTab = 'inbox' | 'auto' | 'assist' | 'APPLIED' | 'SKIPPED' | 'FAILED';
 
+export type JobListingPreview = {
+  source: string;
+  url: string;
+  title: string | null;
+  company: string | null;
+  location: string | null;
+  remote: boolean;
+  employmentType: string | null;
+  salary: string | null;
+  postedAt: string | null;
+  description: string | null;
+};
+
 export const jobAgentApi = {
   overview: () => apiFetch<JobAgentOverview>('/job-agent'),
   save: (settings: JobAgentSettings) => apiFetch<JobAgentOverview>('/job-agent/settings', { method: 'PUT', json: settings }),
@@ -22,6 +35,8 @@ export const jobAgentApi = {
   },
   toggle: (enabled: boolean, consent?: boolean) => apiFetch<JobAgentOverview>('/job-agent/toggle', { method: 'POST', json: { enabled, consent } }),
   runNow: () => apiFetch<{ started: boolean }>('/job-agent/run', { method: 'POST' }),
+  previewUrl: (url: string) =>
+    apiFetch<JobListingPreview>('/job-agent/import-preview', { method: 'POST', json: { url } }),
   matches: (status: JobAgentMatchTab) => apiFetch<JobAgentMatchDto[]>(`/job-agent/matches?status=${status}`),
   assist: () => apiFetch<JobAgentMatchDto[]>('/job-agent/assist'),
   approve: (id: string) => apiFetch<JobAgentMatchDto>(`/job-agent/matches/${id}/approve`, { method: 'POST' }),

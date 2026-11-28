@@ -117,20 +117,33 @@ export function StatusChip({ status }: { status: string }) {
 
 export function QuickLink({
   href,
+  onClick,
   label,
   description,
 }: {
-  href: string;
+  href?: string;
+  onClick?: () => void;
   label: string;
   description: string;
 }) {
-  return (
-    <Link
-      href={href}
-      className="group block rounded-xl border border-border bg-surface/50 px-4 py-3 transition hover:border-brand/40 hover:bg-surface"
-    >
+  const className =
+    'group block w-full rounded-xl border border-border bg-surface/50 px-4 py-3 text-left transition hover:border-brand/40 hover:bg-surface';
+  const body = (
+    <>
       <p className="text-sm font-semibold text-foreground group-hover:text-brand">{label}</p>
       <p className="mt-1 text-xs text-muted">{description}</p>
+    </>
+  );
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={className}>
+        {body}
+      </button>
+    );
+  }
+  return (
+    <Link href={href ?? '#'} className={className}>
+      {body}
     </Link>
   );
 }

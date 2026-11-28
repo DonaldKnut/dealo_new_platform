@@ -12,6 +12,7 @@ export function MarketingSection({
   children,
   bordered = true,
   pad = 'default',
+  tone,
   className,
   containerClassName,
   withContainer = true,
@@ -21,12 +22,14 @@ export function MarketingSection({
   children: ReactNode;
   bordered?: boolean;
   pad?: keyof typeof pads;
+  /** Brand/accent radial atmosphere — matches homepage sections. */
+  tone?: 'plain' | 'soft';
   className?: string;
   containerClassName?: string;
   withContainer?: boolean;
 }) {
   const content = withContainer ? (
-    <div className={cn('container-page', containerClassName)}>{children}</div>
+    <div className={cn('container-page relative z-10', containerClassName)}>{children}</div>
   ) : (
     children
   );
@@ -38,6 +41,8 @@ export function MarketingSection({
         'scroll-mt-20',
         'relative overflow-hidden',
         bordered && 'border-t border-border/80',
+        tone === 'soft' && 'section-atmosphere-soft',
+        tone === 'plain' && 'section-atmosphere',
         pads[pad],
         className,
       )}

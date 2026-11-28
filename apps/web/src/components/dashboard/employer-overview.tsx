@@ -9,7 +9,9 @@ import {
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 
+import { PartnerCreateJobModal } from '@/components/ats/partner-create-job';
 import {
   DashHero,
   DashKpi,
@@ -30,8 +32,10 @@ export function EmployerOverview({
 }) {
   const openHireRequest = useOpenHireRequest();
   const partner = isJobPartner(user.roles);
+  const [createJobOpen, setCreateJobOpen] = useState(false);
   return (
     <div className="dash-atmosphere space-y-8">
+      {partner ? <PartnerCreateJobModal open={createJobOpen} onClose={() => setCreateJobOpen(false)} /> : null}
       <DashHero
         eyebrow={partner ? 'Job partner' : 'Employer'}
         title={`Welcome, ${user.firstName}`}
@@ -39,10 +43,10 @@ export function EmployerOverview({
         actions={
           partner ? (
             <>
-              <Link href="/dashboard/ats/jobs/new" className="btn-primary">
+              <button type="button" onClick={() => setCreateJobOpen(true)} className="btn-primary">
                 Post a job
                 <ArrowUpRight className="h-4 w-4" />
-              </Link>
+              </button>
               <button type="button" onClick={openHireRequest} className="btn-secondary">
                 Request talent
               </button>
@@ -106,11 +110,33 @@ export function EmployerOverview({
         >
           {workspace.recentRequests.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center">
-              <p className="text-sm font-medium text-foreground">No requests yet</p>
-              <p className="mt-1 text-sm text-muted">Send a request → Dealo sends a shortlist of checked people.</p>
-              <button type="button" onClick={openHireRequest} className="btn-primary mt-4 inline-flex">
-                Request talent
-              </button>
+              <p className="text-sm font-medium text-foreground">
+                {partner ? 'No requests yet — start with a job or a shortlist' : 'No requests yet'}
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                {partner
+                  ? 'Post a role to your ATS workspace, or ask Dealo for a vetted shortlist.'
+                  : 'Send a request → Dealo sends a shortlist of checked people.'}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                {partner ? (
+                  <>
+                    <button type="button" onClick={() => setCreateJobOpen(true)} className="btn-primary inline-flex">
+                      Create job
+                    </button>
+                    <Link href="/dashboard/ats" className="btn-secondary inline-flex">
+                      Monitor jobs
+                    </Link>
+                    <button type="button" onClick={openHireRequest} className="btn-secondary inline-flex">
+                      Request talent
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={openHireRequest} className="btn-primary inline-flex">
+                    Request talent
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className="dash-rail">
@@ -132,13 +158,38 @@ export function EmployerOverview({
 
         <div className="space-y-5">
           <DashPanel title="Next best actions">
-            {workspace.nextActions.length === 0 ? (
+            {workspace.nextActions.length === 0 && !partner ? (
               <p className="text-sm text-muted">You are up to date. We will tell you when a shortlist is ready.</p>
             ) : (
               <div className="grid gap-2">
-                {workspace.nextActions.map((action) => (
-                  <QuickLink key={action.label} href={action.href} label={action.label} description="Recommended next step" />
-                ))}
+                {partner ? (
+                  <>
+                    <QuickLink
+                      onClick={() => setCreateJobOpen(true)}
+                      label="Create a job"
+                      description="Post a role and publish to the Dealo board"
+                    />
+                    <QuickLink
+                      href="/dashboard/ats"
+                      label="Monitor jobs & applicants"
+                      description="ATS pipeline for your open roles"
+                    />
+                  </>
+                ) : null}
+                {workspace.nextActions
+                  .filter(
+                    (action) =>
+                      !partner ||
+                      (action.href !== '/dashboard/ats/jobs/new' && action.href !== '/dashboard/ats'),
+                  )
+                  .map((action) => (
+                    <QuickLink
+                      key={action.label}
+                      href={action.href}
+                      label={action.label}
+                      description="Recommended next step"
+                    />
+                  ))}
               </div>
             )}
           </DashPanel>

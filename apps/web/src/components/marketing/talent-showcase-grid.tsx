@@ -17,6 +17,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useLocale } from '@/components/i18n/locale-context';
 import { useModal } from '@/components/modals/modal-context';
+import { DEMO_PERSONAS } from '@/lib/demo-avatars';
 
 import { Reveal } from './reveal';
 
@@ -46,7 +47,7 @@ const TALENT_PROFILES: TalentProfile[] = [
     experience: '8 yrs • Fintech systems',
     avatarGradient: 'from-teal-500 to-cyan-600',
     initials: 'TB',
-    avatarSrc: 'https://res.cloudinary.com/dyaetoldv/image/upload/v1793441975/download_60_yzzufy.jpg',
+    avatarSrc: DEMO_PERSONAS.tunde.avatar,
     highlight: 'Built reliable payment systems used by large Nigerian teams.',
     availability: 'now',
   },
@@ -60,7 +61,7 @@ const TALENT_PROFILES: TalentProfile[] = [
     experience: '8 yrs • Corporate finance',
     avatarGradient: 'from-violet-500 to-teal-600',
     initials: 'ZM',
-    avatarSrc: 'https://res.cloudinary.com/dyaetoldv/image/upload/v1793440891/download_59_ivf7ts.jpg',
+    avatarSrc: DEMO_PERSONAS.zainab.avatar,
     highlight: 'Kept books clean across multi-entity operations.',
     availability: 'now',
   },
@@ -74,7 +75,7 @@ const TALENT_PROFILES: TalentProfile[] = [
     experience: '6 yrs • Founder support',
     avatarGradient: 'from-amber-500 to-teal-600',
     initials: 'AK',
-    avatarSrc: 'https://res.cloudinary.com/dyaetoldv/image/upload/v1793440891/Oof_reqk1f.jpg',
+    avatarSrc: DEMO_PERSONAS.adaeze.avatar,
     highlight: 'Runs calendars, travel, and follow-ups for busy leadership teams.',
     availability: 'week',
   },
@@ -88,8 +89,7 @@ const TALENT_PROFILES: TalentProfile[] = [
     experience: '9 yrs • Residential & commercial sites',
     avatarGradient: 'from-orange-500 to-amber-700',
     initials: 'IS',
-    avatarSrc:
-      'https://res.cloudinary.com/dyaetoldv/image/upload/v1793442022/Se_taire_n_est_pas_une_faiblesse_c_est_une_preuve_de_maturit%C3%A9_et_de_sagesse__jetestelalgorithme_jx7wyl.jpg',
+    avatarSrc: DEMO_PERSONAS.ibrahim.avatar,
     highlight: 'Led blockwork crews on multi-storey builds in Lagos.',
     availability: 'now',
   },
@@ -103,7 +103,7 @@ const TALENT_PROFILES: TalentProfile[] = [
     experience: '7 yrs • Industrial & estate installs',
     avatarGradient: 'from-yellow-500 to-teal-700',
     initials: 'CE',
-    avatarSrc: 'https://res.cloudinary.com/dyaetoldv/image/upload/v1793442088/Erasty_Nangolo_o06a6x.jpg',
+    avatarSrc: DEMO_PERSONAS.chukwudi.avatar,
     highlight: 'Handles clean installs and safe fault repairs on live sites.',
     availability: 'now',
   },
@@ -117,7 +117,7 @@ const TALENT_PROFILES: TalentProfile[] = [
     experience: '8 yrs • Structural & workshop work',
     avatarGradient: 'from-slate-500 to-teal-700',
     initials: 'MA',
-    avatarSrc: 'https://res.cloudinary.com/dyaetoldv/image/upload/v1793442128/Espoir_bash_nloy7p.jpg',
+    avatarSrc: DEMO_PERSONAS.musa.avatar,
     highlight: 'Delivers strong welds for gates, frames, and structural pieces.',
     availability: 'part',
   },

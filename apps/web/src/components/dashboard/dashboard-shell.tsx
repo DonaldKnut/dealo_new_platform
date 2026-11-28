@@ -241,7 +241,7 @@ const employerNavBase: NavItem[] = [
 
 const employerAtsNavItem: NavItem = {
   href: '/dashboard/ats',
-  labelKey: 'dash.nav.ats',
+  labelKey: 'dash.nav.postJobs',
   icon: Kanban,
   help: 'Post jobs, review applicants, and publish roles to the Dealo job board.',
   tour: 'hiring',
@@ -295,6 +295,12 @@ const talentNav: NavItem[] = [
     labelKey: 'dash.nav.applications',
     icon: Send,
     help: 'Jobs you applied for or saved on the Dealo job board.',
+  },
+  {
+    href: '/dashboard/career-coach',
+    labelKey: 'dash.nav.careerCoach',
+    icon: Users,
+    help: 'Practice mock interviews and generate offer counteroffers with AI.',
   },
   {
     href: '/dashboard/matches',

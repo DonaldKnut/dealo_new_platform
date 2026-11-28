@@ -77,7 +77,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     () => ({
       push,
       success: (title, description) => push({ title, description, tone: 'success' }),
-      error: (title, description) => push({ title, description, tone: 'error' }),
+      error: (title, description) => {
+        console.error('[toast]', title, description ?? '');
+        push({ title, description, tone: 'error', durationMs: 8000 });
+      },
       info: (title, description) => push({ title, description, tone: 'info' }),
       warning: (title, description) => push({ title, description, tone: 'warning' }),
     }),
@@ -89,7 +92,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {mounted
         ? createPortal(
-            <div className="pointer-events-none fixed inset-x-0 top-4 z-[120] flex flex-col items-end gap-2 px-3 sm:top-6 sm:px-6">
+            <div
+              className="pointer-events-none fixed inset-x-0 top-4 flex flex-col items-end gap-2 px-3 sm:top-6 sm:px-6"
+              style={{ zIndex: 2147483646 }}
+            >
               <AnimatePresence>
                 {items.map((item) => {
                   const Icon = ICONS[item.tone];

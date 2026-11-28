@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
         hostname: 'res.cloudinary.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+        pathname: '/**',
+      },
     ],
   },
   // The browser talks to /api/v1 on this site; it is forwarded to the API so sign-in cookies stay first-party.

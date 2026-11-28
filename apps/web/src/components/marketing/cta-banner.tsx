@@ -15,21 +15,14 @@ export function CtaBanner() {
   const { t } = useLocale();
 
   return (
-    <MarketingSection pad="cta">
+    <MarketingSection pad="cta" className="section-atmosphere">
       <motion.div
-        className="relative overflow-hidden rounded-[1.5rem] border border-brand/30 px-4 py-8 shadow-2xl min-[340px]:rounded-[2.5rem] min-[340px]:px-8 min-[340px]:py-14 sm:px-14 sm:py-16"
-        style={{
-          background:
-            'radial-gradient(ellipse 90% 60% at 20% 20%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 50%), radial-gradient(ellipse 80% 60% at 85% 85%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 55%), var(--surface-elevated)',
-        }}
+        className="panel-atmosphere relative rounded-[1.5rem] px-4 py-8 shadow-2xl min-[340px]:rounded-[2.5rem] min-[340px]:px-8 min-[340px]:py-14 sm:px-14 sm:py-16"
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.7 }}
       >
-        <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 animate-pulse-subtle rounded-full bg-brand/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-10 -left-10 h-64 w-64 rounded-full bg-accent/15 blur-3xl" />
-
         <div className="relative z-10 max-w-3xl">
           <MarketingPill icon={Sparkles} className="border-brand/40">
             {t('home.cta.pill')}

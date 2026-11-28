@@ -1,6 +1,6 @@
 'use client';
 
-import { RESUME_TEMPLATES } from '@dealo/shared';
+import { RESUME_TEMPLATES, type ResumeStyle, type ResumeTemplateId } from '@dealo/shared';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -16,6 +16,18 @@ const COLORS: Record<string, string> = {
   minimal: '#7c2d12',
   artisan: '#b45309',
   compact: '#065f46',
+  ivy: '#1f2937',
+  boardroom: '#7a1f2b',
+};
+
+const FONTS: Partial<Record<ResumeTemplateId, ResumeStyle['font']>> = {
+  minimal: 'sourceserif',
+  executive: 'librefranklin',
+  artisan: 'lora',
+  compact: 'dmsans',
+  modern: 'inter',
+  ivy: 'ptserif',
+  boardroom: 'librefranklin',
 };
 
 export function TemplateGallery() {
@@ -42,7 +54,7 @@ export function TemplateGallery() {
                     style: {
                       template: t.id,
                       accentColor: COLORS[t.id],
-                      font: t.id === 'minimal' ? 'sourceserif' : t.id === 'executive' ? 'librefranklin' : t.id === 'artisan' ? 'lora' : t.id === 'compact' ? 'dmsans' : t.id === 'modern' ? 'inter' : 'helvetica',
+                      font: FONTS[t.id] ?? 'helvetica',
                     },
                   }}
                   branding={false}

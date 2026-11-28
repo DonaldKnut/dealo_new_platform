@@ -49,6 +49,8 @@ const ROLE_META: Record<string, { label: string; tone: string }> = {
 };
 const ALL_ROLES = Object.keys(ROLE_META);
 const STAFF = new Set(['SUPER_ADMIN', 'ADMIN', 'RECRUITER', 'FINANCE', 'OPERATIONS']);
+/** Roles a plain ADMIN (non-super) may grant or revoke. */
+const ADMIN_ASSIGNABLE = new Set(['EMPLOYER', 'TALENT', 'JOB_PARTNER']);
 
 type Segment = 'all' | 'employers' | 'talent' | 'staff';
 type Status = 'all' | 'active' | 'inactive' | 'unverified' | 'premium' | 'dormant';
@@ -418,6 +420,7 @@ function UserDrawer({ user, me, onClose, onChanged }: { user: DashboardUser | nu
   const [creditDelta, setCreditDelta] = useState(10);
   const [creditNote, setCreditNote] = useState('');
   const [creditBalance, setCreditBalance] = useState<number | null>(null);
+  const [roleMessage, setRoleMessage] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
     setRoles(user?.roles ?? []);
@@ -425,6 +428,7 @@ function UserDrawer({ user, me, onClose, onChanged }: { user: DashboardUser | nu
     setCreditDelta(10);
     setCreditNote('');
     setCreditBalance(null);
+    setRoleMessage(null);
   }, [user?.id, user?.roles]);
 
   if (!user) return null;
@@ -437,11 +441,29 @@ function UserDrawer({ user, me, onClose, onChanged }: { user: DashboardUser | nu
 
   const act = async (key: string, body: { isActive?: boolean; isEmailVerified?: true; roles?: string[] }) => {
     setBusy(key);
+    if (key === 'roles') setRoleMessage(null);
     try {
       const next = await updateDashboardUser(user.id, body);
       if (next) onChanged(next);
+      if (key === 'roles') {
+        const text = body.roles?.includes('JOB_PARTNER')
+          ? 'Roles saved. Job partner can post and monitor jobs in ATS.'
+          : 'Roles saved.';
+        setRoleMessage({ tone: 'ok', text });
+        toast.success('Roles saved', text);
+      }
     } catch (err) {
-      toast.error('Could not save', err instanceof ApiError ? err.message : '');
+      const message = err instanceof ApiError ? err.message : 'Could not save';
+      console.error('[users] save failed', {
+        key,
+        body,
+        userId: user.id,
+        status: err instanceof ApiError ? err.status : undefined,
+        message,
+        details: err instanceof ApiError ? err.details : err,
+      });
+      if (key === 'roles') setRoleMessage({ tone: 'err', text: message });
+      toast.error('Could not save', message);
     } finally {
       setBusy(null);
     }
@@ -453,6 +475,13 @@ function UserDrawer({ user, me, onClose, onChanged }: { user: DashboardUser | nu
       const result = await grantResumePremium(user.id, d);
       onChanged({ ...user, premiumUntil: result.premiumUntil });
     } catch (err) {
+      console.error('[users] premium grant failed', {
+        userId: user.id,
+        days: d,
+        status: err instanceof ApiError ? err.status : undefined,
+        message: err instanceof ApiError ? err.message : String(err),
+        details: err instanceof ApiError ? err.details : err,
+      });
       toast.error('Could not change premium', err instanceof ApiError ? err.message : '');
     } finally {
       setBusy(null);
@@ -529,17 +558,33 @@ function UserDrawer({ user, me, onClose, onChanged }: { user: DashboardUser | nu
           <div className="flex flex-wrap gap-1.5">
             {ALL_ROLES.map((r) => {
               const on = roles.includes(r);
+              const canToggle =
+                !isSelf &&
+                (isSuper || (isAdmin && !targetIsAdmin && ADMIN_ASSIGNABLE.has(r)));
               return (
                 <button
                   key={r}
                   type="button"
-                  disabled={!isSuper || isSelf}
+                  disabled={!canToggle}
                   aria-pressed={on}
-                  onClick={() => setRoles((list) => (on ? list.filter((x) => x !== r) : [...list, r]))}
+                  onClick={() =>
+                    setRoles((list) => {
+                      if (on) {
+                        // Dropping job partner keeps employer; dropping employer also drops partner.
+                        if (r === 'EMPLOYER') return list.filter((x) => x !== 'EMPLOYER' && x !== 'JOB_PARTNER');
+                        return list.filter((x) => x !== r);
+                      }
+                      // Job partner always includes employer.
+                      if (r === 'JOB_PARTNER') {
+                        return [...new Set([...list, 'JOB_PARTNER', 'EMPLOYER'])];
+                      }
+                      return [...list, r];
+                    })
+                  }
                   className={cn(
                     'rounded-full border px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed',
                     on ? cn('border-transparent', ROLE_META[r]!.tone) : 'border-border text-muted hover:border-brand/40',
-                    (!isSuper || isSelf) && !on && 'opacity-50',
+                    !canToggle && !on && 'opacity-50',
                   )}
                 >
                   {ROLE_META[r]!.label}
@@ -548,16 +593,38 @@ function UserDrawer({ user, me, onClose, onChanged }: { user: DashboardUser | nu
             })}
           </div>
           <p className="mt-2 text-[11px] text-muted">
-            Job partner can post roles on Dealo. They get an email when you add that role.
+            Job partner unlocks <strong>Post jobs</strong> in their sidebar and gets an email when you add that role.
           </p>
-          {isSuper && !isSelf ? (
+          {(isSuper || (isAdmin && !targetIsAdmin)) && !isSelf ? (
             <button type="button" className="btn-primary mt-3 text-sm" disabled={!rolesChanged || !roles.length || busy !== null} onClick={() => void act('roles', { roles })}>
               {busy === 'roles' ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Save roles
             </button>
           ) : (
-            <p className="mt-2 text-xs text-muted">Only super admins change roles.</p>
+            <p className="mt-2 text-xs text-muted">
+              {isSelf
+                ? 'You cannot change your own roles here.'
+                : targetIsAdmin
+                  ? 'Only a super admin can change staff roles.'
+                  : 'Only admins can change roles.'}
+            </p>
           )}
-          {rolesChanged ? <p className="mt-1 text-[11px] text-muted">They will be asked to sign in again so the new roles apply.</p> : null}
+          {roleMessage ? (
+            <p
+              className={cn(
+                'mt-2 rounded-xl border px-3 py-2 text-xs font-medium',
+                roleMessage.tone === 'ok'
+                  ? 'border-brand/30 bg-brand/10 text-brand'
+                  : 'border-danger/30 bg-danger/10 text-danger',
+              )}
+            >
+              {roleMessage.text}
+            </p>
+          ) : null}
+          {rolesChanged ? (
+            <p className="mt-1 text-[11px] text-muted">
+              Access updates on their next request. Ask them to refresh the dashboard if Post jobs is not visible yet.
+            </p>
+          ) : null}
         </Section>
 
         <Section title="CV builder premium">

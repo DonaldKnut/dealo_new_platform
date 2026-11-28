@@ -29,7 +29,7 @@ export default function ContractCoverPage() {
                 hirePrefill: {
                   serviceType: ServiceType.CONTRACT_COVER,
                   roleTitle: 'Temp cover',
-                  requirements: 'Need temp/contract cover — please quote day rate + mark-up for our brief.',
+                  requirements: 'Need day-rate temps for a few days — please quote a clear daily rate for our brief.',
                 },
               })
             }

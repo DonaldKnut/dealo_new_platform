@@ -54,17 +54,23 @@ function AuthControlShell({
       </div>
       <span
         className={cn(
-          'group flex items-stretch overflow-hidden transition-colors duration-200',
+          'group flex items-stretch overflow-hidden transition-[border-color,box-shadow] duration-200',
           mobileUnderline
             ? cn(
                 'max-lg:rounded-none max-lg:border-0 max-lg:border-b max-lg:bg-transparent max-lg:shadow-none',
-                error ? 'max-lg:border-danger' : 'max-lg:border-border/80',
-                'lg:rounded-2xl lg:border lg:bg-surface-elevated/80 lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] lg:dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
-                error ? 'lg:border-danger' : 'lg:border-border/70',
+                error
+                  ? 'max-lg:border-danger'
+                  : 'max-lg:border-border/80 max-lg:focus-within:border-brand',
+                'lg:rounded-xl lg:border lg:bg-surface-elevated/80 lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] lg:dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
+                error
+                  ? 'lg:border-danger'
+                  : 'lg:border-border/70 lg:focus-within:border-brand lg:focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)]',
               )
             : cn(
-                'rounded-2xl border bg-surface-elevated/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
-                error ? 'border-danger' : 'border-border/70',
+                'rounded-xl border bg-surface-elevated/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
+                error
+                  ? 'border-danger'
+                  : 'border-border/70 focus-within:border-brand focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_22%,transparent)]',
               ),
         )}
       >

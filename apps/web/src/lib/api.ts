@@ -15,10 +15,16 @@ export class ApiError extends Error {
 }
 
 function messageFrom(payload: unknown, fallback: string) {
-  if (typeof payload === 'object' && payload !== null && 'message' in payload) {
-    const message = (payload as { message: unknown }).message;
-    if (typeof message === 'string') return message;
-    if (Array.isArray(message)) return message.join(', ');
+  if (typeof payload === 'object' && payload !== null) {
+    const body = payload as { message?: unknown; errors?: { fieldErrors?: Record<string, string[] | undefined> } };
+    if (typeof body.message === 'string' && body.message.trim()) return body.message;
+    if (Array.isArray(body.message)) return body.message.filter((m) => typeof m === 'string').join(', ');
+    if (body.errors?.fieldErrors) {
+      const parts = Object.entries(body.errors.fieldErrors).flatMap(([field, msgs]) =>
+        (msgs ?? []).map((m) => `${field}: ${m}`),
+      );
+      if (parts.length) return parts.join(' · ');
+    }
   }
   return fallback;
 }

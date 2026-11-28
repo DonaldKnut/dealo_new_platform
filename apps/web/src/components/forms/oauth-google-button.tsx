@@ -13,7 +13,7 @@ const oauthBtnDesktop =
 
 /** Mobile auth look — outlined pill buttons matching the reference upload. */
 const oauthBtnMobile =
-  'max-lg:h-12 max-lg:rounded-full max-lg:border-[1.5px] max-lg:border-foreground/90 max-lg:bg-transparent max-lg:shadow-none max-lg:text-[13.5px] max-lg:font-medium max-lg:text-foreground max-lg:hover:bg-foreground/[0.04] max-lg:hover:shadow-none max-lg:dark:border-white/85 max-lg:dark:hover:bg-white/[0.06]';
+  'max-lg:h-12 max-lg:rounded-xl max-lg:border-[1.5px] max-lg:border-foreground/90 max-lg:bg-transparent max-lg:shadow-none max-lg:text-[13.5px] max-lg:font-medium max-lg:text-foreground max-lg:hover:bg-foreground/[0.04] max-lg:hover:shadow-none max-lg:dark:border-white/85 max-lg:dark:hover:bg-white/[0.06]';
 
 /** Google and LinkedIn buttons, each shown only when the API has it switched on. */
 export function SocialSignIn({
@@ -54,13 +54,13 @@ export function SocialSignIn({
         <div
           className={cn(
             'h-11 sm:h-12 animate-pulse bg-surface/70 ring-1 ring-border/50',
-            mobilePills ? 'max-lg:h-12 max-lg:rounded-full lg:rounded-xl' : 'rounded-xl',
+            mobilePills ? 'max-lg:h-12 max-lg:rounded-xl lg:rounded-xl' : 'rounded-xl',
           )}
         />
         <div
           className={cn(
             'h-11 sm:h-12 animate-pulse bg-surface/70 ring-1 ring-border/50',
-            mobilePills ? 'max-lg:h-12 max-lg:rounded-full lg:rounded-xl' : 'rounded-xl',
+            mobilePills ? 'max-lg:h-12 max-lg:rounded-xl lg:rounded-xl' : 'rounded-xl',
           )}
         />
       </div>

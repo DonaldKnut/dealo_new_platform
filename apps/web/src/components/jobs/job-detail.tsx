@@ -76,7 +76,7 @@ export function JobDetail({
           </>
         ) : (
           <>
-            Apply on {job.source.name} <ArrowUpRight className="h-4 w-4" />
+            Apply on {job.source.name || 'partner site'} <ArrowUpRight className="h-4 w-4" />
           </>
         )}
       </button>

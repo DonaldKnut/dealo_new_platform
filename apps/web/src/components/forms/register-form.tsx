@@ -140,7 +140,11 @@ export function RegisterForm({
 
       <FormStatus error={serverError} message={serverMessage} />
 
-      <button type="submit" className="btn-primary w-full" disabled={!canSubmit || isSubmitting}>
+      <button
+        type="submit"
+        className="btn-primary w-full rounded-xl"
+        disabled={!canSubmit || isSubmitting}
+      >
         {isSubmitting ? 'Creating account…' : 'Create account'}
       </button>
       <p className="text-center text-sm text-muted">

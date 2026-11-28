@@ -148,9 +148,9 @@ export const pagesEn = {
   'svc.managed.title': 'Managed staffing',
   'svc.managed.body':
     'Clear prices and rules. Dealo does the hiring work for you.',
-  'svc.cover.title': 'Temp & contract cover',
+  'svc.cover.title': 'Day-rate temps',
   'svc.cover.body':
-    'We quote day rate plus mark-up for trades and short office cover — after your brief, not a public list price.',
+    'Need cover for a few days? Trades and office temps at a clear daily rate — quoted after your brief, not a public list price.',
   'svc.train.title': 'Training after hire',
   'svc.train.body':
     'After a placement we quote short onboarding modules the employer pays for — safety, tools, and office polish.',
@@ -195,13 +195,13 @@ export const pagesEn = {
   'managed.3.title': 'Cover when someone is out',
   'managed.3.body': 'Missed shifts get standby cover. Poor fits are replaced within 90 days.',
 
-  'cover.eyebrow': 'Temp & contract cover',
-  'cover.title': 'Day-rate cover when you need hands fast',
+  'cover.eyebrow': 'Day-rate temps',
+  'cover.title': 'Cover for a few days at a clear daily rate',
   'cover.body':
-    'Skilled trades and short office cover. We quote a day rate plus Dealo mark-up after your brief — nothing hardcoded on the site. Ideal for absences, project peaks, and teams that book again and again.',
+    'Need cover for a few days? Trades and office temps at a clear daily rate — quoted after your brief, nothing hardcoded on the site. Ideal for absences, project peaks, and teams that book again and again.',
   'cover.cta': 'Request a cover quote',
   'cover.1.title': 'Trades on day rates',
-  'cover.1.body': 'Electricians, bricklayers, welders and more — day rate + mark-up quoted for your days and site.',
+  'cover.1.body': 'Electricians, bricklayers, welders and more — a clear daily rate for your days and site.',
   'cover.2.title': 'Short office cover',
   'cover.2.body': 'Reception, admin and ops cover for days or a few weeks while your hire lands.',
   'cover.3.title': 'High-repeat ready',
@@ -385,9 +385,9 @@ export const pagesFr: PagesDict = {
   'svc.managed.title': 'Staffing géré',
   'svc.managed.body':
     'Staffing convenu, tarifs et termes clairs — Dealo gère le travail de recrutement.',
-  'svc.cover.title': 'Intérim & contrats courts',
+  'svc.cover.title': 'Intérim au tarif jour',
   'svc.cover.body':
-    'Tarif journalier + marge pour métiers et couverture bureau courte. Absences, pics, clients qui reviennent.',
+    'Besoin de renfort quelques jours ? Métiers et bureau au tarif journalier clair — après votre brief.',
   'svc.train.title': 'Formation après embauche',
   'svc.train.body':
     'L’employeur paie de courts modules d’intégration une fois le talent placé — sécurité, outils, bureau.',
@@ -431,10 +431,10 @@ export const pagesFr: PagesDict = {
   'managed.3.title': 'Couverture si ça casse',
   'managed.3.body': 'Absences → standby. Mauvais fit → remplacement sous 90 jours.',
 
-  'cover.eyebrow': 'Intérim & contrats courts',
-  'cover.title': 'Couverture au tarif jour, rapidement',
+  'cover.eyebrow': 'Intérim au tarif jour',
+  'cover.title': 'Renfort quelques jours, tarif journalier clair',
   'cover.body':
-    'Métiers et couverture bureau courte. Tarif journalier + marge Dealo claire. Absences, pics de chantier, clients réguliers.',
+    'Besoin de renfort quelques jours ? Métiers et bureau au tarif journalier clair — après votre brief. Absences, pics, clients réguliers.',
   'cover.cta': 'Demander une couverture',
   'cover.1.title': 'Métiers au tarif jour',
   'cover.1.body': 'Électriciens, maçons, soudeurs… prix par jour, marge convenue d’avance.',
@@ -614,8 +614,8 @@ export const pagesZh: PagesDict = {
   'svc.direct.body': '岗位细节 → 寻访 → 筛选 → 短名单 → 面试 → 入职贵司。',
   'svc.managed.title': '托管用工',
   'svc.managed.body': '约定用工、价格与条款清晰——招聘工作由 Dealo 平台处理。',
-  'svc.cover.title': '临时与合同替班',
-  'svc.cover.body': '技工与短期办公室替班按日费率加清晰加价，适合缺勤、高峰与回头客户。',
+  'svc.cover.title': '日薪临时工',
+  'svc.cover.body': '需要几天替班？技工与办公室临时工，日薪清晰——按您的需求报价。',
   'svc.train.title': '入职后培训',
   'svc.train.body': '安置完成后由雇主购买短模块——安全、工具与办公室入职。',
   'svc.share.eyebrow': '清晰步骤',
@@ -656,9 +656,9 @@ export const pagesZh: PagesDict = {
   'managed.3.title': '出问题时有替补',
   'managed.3.body': '缺勤有待命人员。不合适的人在 90 天承诺内更换。',
 
-  'cover.eyebrow': '临时与合同替班',
-  'cover.title': '按日费率快速补人',
-  'cover.body': '技工与短期办公室替班。日费率加清晰 Dealo 加价，适合缺勤、项目高峰与回头客户。',
+  'cover.eyebrow': '日薪临时工',
+  'cover.title': '几天替班，日薪清晰',
+  'cover.body': '需要几天替班？技工与办公室临时工，日薪清晰——按您的需求报价。适合缺勤、项目高峰与回头客户。',
   'cover.cta': '请求替班',
   'cover.1.title': '技工日费率',
   'cover.1.body': '电工、砖工、焊工等——按日计价，加价事先约定。',
@@ -840,8 +840,8 @@ export const pagesKo: PagesDict = {
   'svc.managed.title': '매니지드 스태핑',
   'svc.managed.body':
     '합의된 스태핑, 명확한 요금·조건 — 채용 업무는 Dealo 플랫폼이 처리.',
-  'svc.cover.title': '임시·계약 커버',
-  'svc.cover.body': '기술직·단기 사무 커버는 일당 + 마크업. 결근·피크·재예약에 적합.',
+  'svc.cover.title': '일당 임시직',
+  'svc.cover.body': '며칠만 필요하세요? 기술직·사무 임시직, 일당이 분명합니다 — 브리프 후 견적.',
   'svc.train.title': '채용 후 교육',
   'svc.train.body': '배치 후 고용주가 짧은 온보딩 모듈을 구매 — 안전·도구·사무.',
   'svc.share.eyebrow': '명확한 단계',
@@ -884,10 +884,10 @@ export const pagesKo: PagesDict = {
   'managed.3.title': '공백 시 커버',
   'managed.3.body': '결근은 대기 인력으로. 맞지 않으면 90일 약속 내 교체합니다.',
 
-  'cover.eyebrow': '임시·계약 커버',
-  'cover.title': '일당 커버로 빠르게 인력 확보',
+  'cover.eyebrow': '일당 임시직',
+  'cover.title': '며칠 커버, 분명한 일당',
   'cover.body':
-    '기술직과 단기 사무 커버. 일당 + 명확한 Dealo 마크업. 결근·프로젝트 피크·재예약에 적합.',
+    '며칠만 필요하세요? 기술직·사무 임시직, 일당이 분명합니다 — 브리프 후 견적. 결근·프로젝트 피크·재예약에 적합.',
   'cover.cta': '커버 요청',
   'cover.1.title': '기술직 일당',
   'cover.1.body': '전기·조적·용접 등 — 일당 책정, 마크업 사전 합의.',

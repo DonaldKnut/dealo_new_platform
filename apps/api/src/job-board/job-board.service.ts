@@ -2,12 +2,15 @@ import { BadRequestException, Injectable, Logger, NotFoundException } from '@nes
 import { ConfigService } from '@nestjs/config';
 import {
   JOB_BOARD_TYPES,
+  JOB_TRACKS,
+  jobTrack,
   type EmailApplyInput,
   type JobBoardType,
   type JobListing,
   type JobListingDetail,
   type JobSearchInput,
   type JobSearchResult,
+  type JobTrackId,
   type TrackApplicationInput,
   type UpdateApplicationLogInput,
 } from '@dealo/shared';
@@ -163,9 +166,37 @@ export class JobBoardService {
 
   // ------------------------------------------------------------------- search
 
+  /** Expand a curated track into title/summary keyword ORs (+ optional employment type). */
+  private trackClauses(trackId: JobTrackId | undefined): {
+    dealo: Prisma.JobWhereInput[];
+    external: Prisma.ExternalJobWhereInput[];
+  } {
+    const track = trackId ? jobTrack(trackId) : null;
+    if (!track) return { dealo: [], external: [] };
+    const keywordOr = track.keywords.flatMap((kw) => [{ title: ci(kw) }, { description: ci(kw) }]);
+    const externalKeywordOr = track.keywords.flatMap((kw) => [
+      { title: ci(kw) },
+      { summary: ci(kw) },
+      { category: ci(kw) },
+      { tags: { has: kw } },
+    ]);
+    const types = [...track.employmentTypes];
+    return {
+      dealo: [
+        ...(keywordOr.length ? [{ OR: keywordOr }] : []),
+        ...(types.length ? [{ employmentType: { in: types } }] : []),
+      ],
+      external: [
+        ...(externalKeywordOr.length ? [{ OR: externalKeywordOr }] : []),
+        ...(types.length ? [{ employmentType: { in: types } }] : []),
+      ],
+    };
+  }
+
   private dealoWhere(input: JobSearchInput, withType = true): Prisma.JobWhereInput {
     const and: Prisma.JobWhereInput[] = [{ status: JobStatus.OPEN }, { organization: { is: { isActive: true, careersEnabled: true } } }];
     if (input.q) and.push({ OR: [{ title: ci(input.q) }, { description: ci(input.q) }, { organization: { is: { name: ci(input.q) } } }] });
+    and.push(...this.trackClauses(input.track).dealo);
     if (input.location) {
       and.push(
         /^remote$/i.test(input.location)
@@ -189,6 +220,7 @@ export class JobBoardService {
   private externalWhere(input: JobSearchInput, withType = true): Prisma.ExternalJobWhereInput {
     const and: Prisma.ExternalJobWhereInput[] = [];
     if (input.q) and.push({ OR: [{ title: ci(input.q) }, { company: ci(input.q) }, { category: ci(input.q) }, { summary: ci(input.q) }] });
+    and.push(...this.trackClauses(input.track).external);
     if (input.location) {
       and.push(
         /^remote$/i.test(input.location)
@@ -286,6 +318,22 @@ export class JobBoardService {
         .sort((a, b) => b.count - a.count)
         .slice(0, 14),
     };
+  }
+
+  /** Browse grid: each curated track with a live open-job count. */
+  async tracks() {
+    const base = { scope: 'all' as const, page: 1, pageSize: 8 };
+    const counts = await Promise.all(
+      JOB_TRACKS.map(async (track) => {
+        const input = { ...base, track: track.id };
+        const [dealo, external] = await Promise.all([
+          this.prisma.job.count({ where: this.dealoWhere(input) }),
+          this.prisma.externalJob.count({ where: this.externalWhere(input) }),
+        ]);
+        return { id: track.id, name: track.name, blurb: track.blurb, coverImage: track.coverImage, coverAlt: track.coverAlt, count: dealo + external };
+      }),
+    );
+    return { tracks: counts };
   }
 
   async featured() {

@@ -223,7 +223,7 @@ const SERVICE_TYPE_OPTIONS: IllustrativeOption[] = [
   },
   {
     value: ServiceType.CONTRACT_COVER,
-    label: 'Temp / contract cover',
+    label: 'Day-rate temps',
     description: 'Day rate + mark-up — we quote after your brief.',
     icon: Timer,
   },
