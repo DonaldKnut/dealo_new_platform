@@ -42,6 +42,7 @@ import { ApplyModal } from './apply-modal';
 import { JobCard, JobCardSkeleton } from './job-card';
 import { JobDetail } from './job-detail';
 import { JobTracksGrid } from './job-tracks-grid';
+import { TrackJobsModal } from './track-jobs-modal';
 
 const DATE_OPTIONS = [
   { value: '', label: 'Any time' },
@@ -110,6 +111,7 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
   const [tracked, setTracked] = useState<Map<string, TrackedApplication>>(new Map());
   const [applyOpen, setApplyOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [trackModalId, setTrackModalId] = useState<JobTrackId | null>(null);
   const detailCache = useRef(new Map<string, JobListingDetail>());
   const listTop = useRef<HTMLDivElement>(null);
 
@@ -377,6 +379,8 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
               <TypewriterHeadline
                 text="Jobs in Nigeria. Apply in one tap."
                 highlight="Apply in one tap."
+                highlightClassName="text-[#9dff6b]"
+                cursorClassName="bg-[#9dff6b]"
                 className="display-title mt-3 max-w-3xl text-[1.9rem] leading-[1.05] text-white min-[340px]:text-4xl sm:text-5xl lg:text-6xl"
                 speedMs={24}
               />
@@ -476,8 +480,15 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
 
       <div className={cn(shell, embedded ? 'pt-5' : 'pt-8')}>
         <JobTracksGrid
-          activeTrack={filters.track}
-          onSelect={(trackId) => setParams({ track: trackId, q: undefined, category: undefined, type: trackId === 'internship' ? 'INTERNSHIP' : undefined })}
+          activeTrack={trackModalId ?? filters.track}
+          onSelect={(trackId) => {
+            if (!trackId) {
+              setTrackModalId(null);
+              setParams({ track: undefined, type: undefined });
+              return;
+            }
+            setTrackModalId(trackId);
+          }}
         />
       </div>
 
@@ -645,6 +656,21 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
           onTracked={(app) => setTracked((m) => new Map(m).set(app.listingId, app))}
         />
       ) : null}
+
+      <TrackJobsModal
+        trackId={trackModalId}
+        onClose={() => setTrackModalId(null)}
+        onSwitchTrack={(id) => setTrackModalId(id)}
+        onOpenOnBoard={(id) => {
+          setParams({ track: id, q: undefined, category: undefined, type: id === 'internship' ? 'INTERNSHIP' : undefined });
+          listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+        saved={saved}
+        tracked={tracked}
+        onToggleSave={(job) => void toggleSave(job)}
+        onTracked={(app) => setTracked((m) => new Map(m).set(app.listingId, app))}
+        me={me}
+      />
     </div>
   );
 }

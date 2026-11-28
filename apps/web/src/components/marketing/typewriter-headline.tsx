@@ -10,6 +10,8 @@ export function TypewriterHeadline({
   text,
   className,
   highlight,
+  highlightClassName = 'text-brand',
+  cursorClassName = 'bg-brand',
   speedMs = 28,
   as: Tag = 'h1',
 }: {
@@ -17,6 +19,8 @@ export function TypewriterHeadline({
   className?: string;
   /** Substring inside `text` rendered with brand colour once typed. */
   highlight?: string;
+  highlightClassName?: string;
+  cursorClassName?: string;
   speedMs?: number;
   as?: 'h1' | 'h2' | 'p' | 'span';
 }) {
@@ -59,7 +63,7 @@ export function TypewriterHeadline({
     content = (
       <>
         {before}
-        <span className="text-brand">{mid}</span>
+        <span className={highlightClassName}>{mid}</span>
         {after}
       </>
     );
@@ -71,7 +75,7 @@ export function TypewriterHeadline({
       {!done ? (
         <span
           aria-hidden
-          className="ml-0.5 inline-block h-[0.85em] w-[3px] translate-y-[0.08em] animate-pulse rounded-sm bg-brand align-baseline"
+          className={cn('ml-0.5 inline-block h-[0.85em] w-[3px] translate-y-[0.08em] animate-pulse rounded-sm align-baseline', cursorClassName)}
         />
       ) : null}
     </Tag>
