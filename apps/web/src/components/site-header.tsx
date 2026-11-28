@@ -19,6 +19,7 @@ import {
   HeaderMegaMenu,
   ProductsMegaMenu,
   ResourcesMegaMenu,
+  SharedMegaPortal,
   useProductItems,
   useOfferItems,
   useResourceItems,
@@ -34,7 +35,7 @@ import { apiFetch } from '@/lib/api';
 
 import { ThemeToggle } from './theme-toggle';
 
-const DARK_HERO_PATHS = new Set(['/hiring-agents', '/for-professionals', '/partners']);
+const DARK_HERO_PATHS = new Set(['/hiring-agents', '/for-professionals']);
 
 export function SiteHeader() {
   const { open } = useModal();
@@ -123,7 +124,10 @@ export function SiteHeader() {
             <BrandLogo priority force={onDark ? 'dark' : 'auto'} />
           </div>
 
-          <nav className={`hidden items-center gap-5 text-sm xl:gap-7 lg:flex ${onDark ? 'text-white/75' : 'text-muted'}`}>
+          <nav
+            data-on-dark={onDark ? 'true' : undefined}
+            className={`hidden items-center gap-5 text-sm xl:gap-7 lg:flex ${onDark ? 'text-white/80' : 'text-muted'}`}
+          >
             <HeaderMegaMenu label={t('nav.offer')} />
             <Link href="/jobs" className="link-anim whitespace-nowrap py-1">
               {t('nav.jobs')}
@@ -131,6 +135,7 @@ export function SiteHeader() {
             <ProductsMegaMenu label={t('nav.products')} />
             <ResourcesMegaMenu label={t('nav.resources')} />
           </nav>
+          <SharedMegaPortal />
         </div>
 
         <div className="flex shrink-0 items-center gap-1 min-[230px]:gap-1.5 min-[340px]:gap-2 sm:gap-3">
@@ -203,7 +208,8 @@ export function SiteHeader() {
             <>
               <Link
                 href="/auth/login"
-                className={`link-anim hidden py-1 text-sm font-medium sm:inline-flex ${onDark ? 'text-white/80' : 'text-muted'}`}
+                data-on-dark={onDark ? 'true' : undefined}
+                className={`link-anim hidden py-1 text-sm font-medium sm:inline-flex ${onDark ? 'text-white/85' : 'text-muted'}`}
               >
                 {t('nav.signIn')}
               </Link>

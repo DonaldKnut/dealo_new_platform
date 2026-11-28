@@ -24,6 +24,7 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  Palette,
   Paperclip,
   RefreshCw,
   RotateCcw,
@@ -73,8 +74,68 @@ type View = 'chat' | 'person' | 'sent';
 
 const STORE_KEY = 'dealo-ai-chat-v2';
 const NUDGE_KEY = 'dealo-ai-nudged';
+const CHAT_THEME_KEY = 'dealo-ai-theme-v1';
 const PERSON = 'Talk to a person';
 const MAX_INPUT = 2000;
+
+type ChatSurfaceTheme = 'auto' | 'light' | 'emerald' | 'midnight';
+
+const CHAT_THEMES: Array<{
+  id: ChatSurfaceTheme;
+  label: string;
+  forceDark?: boolean;
+  vars?: Record<string, string>;
+}> = [
+  { id: 'auto', label: 'Auto (Site)' },
+  {
+    id: 'light',
+    label: 'Crisp Light',
+    forceDark: false,
+    vars: {
+      '--background': '#ffffff',
+      '--foreground': '#0b1f1e',
+      '--muted': '#5b6f6e',
+      '--surface': '#f4faf9',
+      '--surface-elevated': '#ffffff',
+      '--border': '#d7e8e6',
+      '--brand': '#0f766e',
+      '--brand-soft': '#ccfbf1',
+      '--on-brand': '#ffffff',
+    },
+  },
+  {
+    id: 'emerald',
+    label: 'Emerald Dark',
+    forceDark: true,
+    vars: {
+      '--background': '#071f14',
+      '--foreground': '#eaffdf',
+      '--muted': '#9cbc9a',
+      '--surface': '#0c2c1a',
+      '--surface-elevated': '#123825',
+      '--border': '#1e4a30',
+      '--brand': '#7cff4d',
+      '--brand-soft': '#0f3d22',
+      '--on-brand': '#071f14',
+    },
+  },
+  {
+    id: 'midnight',
+    label: 'Midnight Slate',
+    forceDark: true,
+    vars: {
+      '--background': '#0b1120',
+      '--foreground': '#f1f5f9',
+      '--muted': '#94a3b8',
+      '--surface': '#111827',
+      '--surface-elevated': '#1e293b',
+      '--border': '#334155',
+      '--brand': '#34d399',
+      '--brand-soft': '#064e3b',
+      '--on-brand': '#042f2e',
+    },
+  },
+];
 
 const CAPABILITIES: { icon: LucideIcon; title: string; body: string; prompt: string; gradient: string }[] = [
   {
@@ -100,9 +161,9 @@ const CAPABILITIES: { icon: LucideIcon; title: string; body: string; prompt: str
   },
   {
     icon: Code2,
-    title: 'Build on API',
-    body: 'Keys, webhooks, code',
-    prompt: 'Show me how to create a hire request with the Dealo API in JavaScript, with webhooks',
+    title: 'Partner Network',
+    body: 'Telegram/WhatsApp bridge & 15–35% share',
+    prompt: 'How does the Dealo Partner Network and Telegram/WhatsApp job bridge work? How do payouts work?',
     gradient: 'from-[#0284c7] to-[#0369a1]',
   },
 ];
@@ -124,11 +185,11 @@ function transcript(items: ChatItem[]): AssistantMessage[] {
 }
 
 /** Crisp Dealo logo + AI chip badge. */
-function DealoAiMark({ compact = false }: { compact?: boolean }) {
+function DealoAiMark({ compact = false, forceDark }: { compact?: boolean; forceDark?: boolean }) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const isDark = mounted && resolvedTheme === 'dark';
+  const isDark = typeof forceDark === 'boolean' ? forceDark : mounted && resolvedTheme === 'dark';
   return (
     <div className="inline-flex min-w-0 items-center gap-2">
       <Image
@@ -306,6 +367,7 @@ export function HelpWidget() {
   /** Form modals (hire, login, contact…) own the screen — especially on phones. */
   const yieldToModal = Boolean(openModal);
   const [expanded, setExpanded] = useState(false);
+  const [chatTheme, setChatTheme] = useState<ChatSurfaceTheme>('auto');
   const [view, setView] = useState<View>('chat');
   const [items, setItems] = useState<ChatItem[]>([]);
   const [input, setInput] = useState('');
@@ -326,6 +388,30 @@ export function HelpWidget() {
   const whatsapp = whatsappHref(whatsappMessageFor(pathname, t('wa.prefill')));
   const onDashboard = pathname.startsWith('/dashboard');
   const big = expanded && !mobile;
+
+  useEffect(() => {
+    try {
+      const savedTheme = window.localStorage.getItem(CHAT_THEME_KEY) as ChatSurfaceTheme | null;
+      if (savedTheme && CHAT_THEMES.some((t) => t.id === savedTheme)) setChatTheme(savedTheme);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const cycleChatTheme = () => {
+    setChatTheme((curr) => {
+      const idx = CHAT_THEMES.findIndex((t) => t.id === curr);
+      const next = CHAT_THEMES[(idx + 1) % CHAT_THEMES.length]!.id;
+      try {
+        window.localStorage.setItem(CHAT_THEME_KEY, next);
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
+  const activeChatTheme = CHAT_THEMES.find((t) => t.id === chatTheme) ?? CHAT_THEMES[0]!;
 
   useEffect(() => {
     if (!yieldToModal) return;
@@ -636,9 +722,11 @@ export function HelpWidget() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: 16, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 340, damping: 32 }}
+              style={activeChatTheme.vars as React.CSSProperties | undefined}
               className={cn(
                 'pointer-events-auto relative flex origin-bottom-right flex-col overflow-hidden',
                 'border border-border bg-background text-foreground shadow-2xl',
+                activeChatTheme.forceDark === true && 'dark',
                 mobile
                   ? 'fixed inset-0 z-[100] h-dvh w-full rounded-none'
                   : big
@@ -658,6 +746,9 @@ export function HelpWidget() {
                 canExpand={!mobile}
                 expanded={big}
                 hasChat={items.length > 0}
+                chatThemeLabel={activeChatTheme.label}
+                forceDarkLogo={activeChatTheme.forceDark}
+                onCycleTheme={cycleChatTheme}
                 onBack={() => setView('chat')}
                 onRestart={restart}
                 onToggleExpand={() => setExpanded((v) => !v)}
@@ -933,6 +1024,9 @@ function Header({
   canExpand,
   expanded,
   hasChat,
+  chatThemeLabel,
+  forceDarkLogo,
+  onCycleTheme,
   onBack,
   onRestart,
   onToggleExpand,
@@ -944,6 +1038,9 @@ function Header({
   canExpand: boolean;
   expanded: boolean;
   hasChat: boolean;
+  chatThemeLabel: string;
+  forceDarkLogo?: boolean;
+  onCycleTheme: () => void;
   onBack: () => void;
   onRestart: () => void;
   onToggleExpand: () => void;
@@ -966,7 +1063,7 @@ function Header({
         <div className="min-w-0 flex-1">
           {view === 'chat' ? (
             <>
-              <DealoAiMark />
+              <DealoAiMark forceDark={forceDarkLogo} />
               <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-muted">
                 <span
                   className={cn(
@@ -993,6 +1090,15 @@ function Header({
 
         {/* Action buttons */}
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onCycleTheme}
+            aria-label={`Chat background: ${chatThemeLabel}`}
+            title={`Chat theme: ${chatThemeLabel} (click to switch)`}
+            className={iconBtn}
+          >
+            <Palette className="h-3.5 w-3.5" />
+          </button>
           {view === 'chat' && hasChat ? (
             <button
               type="button"

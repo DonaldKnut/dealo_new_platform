@@ -234,9 +234,7 @@ const megaStore = (() => {
   };
 })();
 
-let portalOwnerCount = 0;
-
-function SharedMegaPortal() {
+export function SharedMegaPortal() {
   const [active, setActive] = useState<ActiveMega | null>(() => megaStore.get());
   const [hovered, setHovered] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -416,19 +414,7 @@ function SharedMegaPortal() {
 
 function MegaMenu({ label, items }: { label: string; items: MegaItem[] }) {
   const [isActive, setIsActive] = useState(false);
-  const [isPortalOwner, setIsPortalOwner] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (portalOwnerCount === 0) {
-      portalOwnerCount += 1;
-      setIsPortalOwner(true);
-      return () => {
-        portalOwnerCount = Math.max(0, portalOwnerCount - 1);
-      };
-    }
-    return undefined;
-  }, []);
 
   useEffect(() => {
     return megaStore.subscribe((state) => {
@@ -479,7 +465,6 @@ function MegaMenu({ label, items }: { label: string; items: MegaItem[] }) {
           className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${isActive ? 'rotate-180' : ''}`}
         />
       </button>
-      {isPortalOwner ? <SharedMegaPortal /> : null}
     </div>
   );
 }

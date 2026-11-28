@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #ffffff;
@@ -557,6 +558,15 @@
   .link-anim[aria-expanded='true'],
   .link-anim[aria-current='page'] {
     color: var(--foreground);
+  }
+
+  [data-on-dark='true'] .link-anim:hover,
+  [data-on-dark='true'] .link-anim:focus-visible,
+  [data-on-dark='true'] .link-anim[aria-expanded='true'],
+  [data-on-dark='true'] .link-anim[aria-current='page'],
+  .link-anim[data-on-dark='true']:hover,
+  .link-anim[data-on-dark='true']:focus-visible {
+    color: #ffffff;
   }
 
   .link-anim:hover::after,
