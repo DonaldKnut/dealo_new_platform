@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
 
 import { Providers } from '@/components/providers';
 import { OrganizationJsonLd } from '@/components/seo/json-ld';
@@ -7,9 +7,8 @@ import { SiteChrome } from '@/components/site-chrome';
 import { APP_URL } from '@/lib/seo';
 import './globals.css';
 
-const display = Plus_Jakarta_Sans({
+const display = Fraunces({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
   variable: '--font-display',
   display: 'swap',
 });
