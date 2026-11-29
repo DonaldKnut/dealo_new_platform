@@ -1,4 +1,4 @@
-import { Controller, Get, Headers, HttpCode, Post, Req, type RawBodyRequest } from '@nestjs/common';
+import { Controller, Get, Header, Headers, HttpCode, Post, Req, type RawBodyRequest } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
@@ -13,6 +13,7 @@ export class PaymentsController {
 
   @Public()
   @Get('config')
+  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=900')
   @ApiOperation({ summary: 'Whether online payments are on, test or live mode, and the public key' })
   config() {
     return this.router.config();

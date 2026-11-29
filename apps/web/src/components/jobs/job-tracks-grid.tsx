@@ -6,7 +6,7 @@ import { ArrowUpRight, Check } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
-import { jobsApi } from '@/lib/jobs-api';
+import { jobsCache } from '@/lib/jobs-cache';
 import { cn } from '@/lib/utils';
 
 type TrackCard = {
@@ -22,17 +22,12 @@ function formatOpen(count: number) {
   return `${count.toLocaleString()} open`;
 }
 
-function trackSpan(index: number) {
-  // Two leads on large screens; even 2-col mosaic on tablet
-  if (index === 0 || index === 1) return 'md:col-span-2 xl:col-span-2';
-  return 'md:col-span-1 xl:col-span-1';
+function trackSpan() {
+  return '';
 }
 
-function trackAspect(index: number) {
-  if (index === 0 || index === 1) {
-    return 'aspect-[16/10] min-h-[13.5rem] sm:min-h-[15rem] lg:min-h-[17rem] xl:min-h-[18.5rem]';
-  }
-  return 'aspect-[16/11] min-h-[12rem] sm:min-h-[13rem] lg:min-h-[14rem]';
+function trackAspect() {
+  return 'aspect-[16/10] min-h-[8.75rem] sm:min-h-[9.5rem] lg:min-h-[9.75rem]';
 }
 
 function TrackTile({
@@ -48,33 +43,33 @@ function TrackTile({
   onSelect: () => void;
   reduce: boolean | null;
 }) {
-  const featured = index <= 1;
-
   return (
     <motion.button
       type="button"
       onClick={onSelect}
+      onMouseEnter={() => jobsCache.prefetchTrack(track.id)}
+      onFocus={() => jobsCache.prefetchTrack(track.id)}
       aria-pressed={active}
-      initial={reduce ? false : { opacity: 0, y: 28 }}
+      initial={reduce ? false : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.55, delay: reduce ? 0 : index * 0.045, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={reduce ? undefined : { y: -4 }}
+      transition={{ duration: 0.4, delay: reduce ? 0 : index * 0.03, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={reduce ? undefined : { y: -3 }}
       whileTap={reduce ? undefined : { scale: 0.985 }}
       className={cn(
-        'group relative w-full overflow-hidden rounded-[1.35rem] border text-left outline-none transition-[border-color,box-shadow,transform] duration-300',
-        trackSpan(index),
-        trackAspect(index),
+        'group relative w-full overflow-hidden rounded-2xl border text-left outline-none transition-[border-color,box-shadow,transform] duration-300',
+        trackSpan(),
+        trackAspect(),
         active
-          ? 'border-brand shadow-[0_24px_60px_-28px_rgba(15,118,110,0.55)] ring-2 ring-brand/35'
-          : 'border-border/80 shadow-[0_18px_40px_-30px_rgba(4,47,46,0.45)] hover:border-brand/40 hover:shadow-[0_28px_60px_-28px_rgba(15,118,110,0.35)]',
+          ? 'border-brand shadow-[0_18px_40px_-22px_rgba(15,118,110,0.55)] ring-2 ring-brand/35'
+          : 'border-border/80 shadow-[0_12px_28px_-22px_rgba(4,47,46,0.45)] hover:border-brand/40 hover:shadow-[0_20px_40px_-24px_rgba(15,118,110,0.35)]',
       )}
     >
       <Image
         src={track.coverImage}
         alt={track.coverAlt}
         fill
-        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
         className={cn(
           'object-cover transition duration-700 ease-out will-change-transform',
           active ? 'scale-[1.04]' : 'group-hover:scale-[1.06]',
@@ -83,22 +78,17 @@ function TrackTile({
       />
 
       {/* Atmospheric overlays */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(15,118,110,0.28),transparent_55%)] opacity-80 mix-blend-soft-light" />
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -inset-x-1/4 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent opacity-0 transition duration-500 group-hover:opacity-100"
-        initial={false}
-      />
 
-      <div className={cn('relative z-10 flex h-full flex-col justify-between p-4 min-[400px]:p-5 sm:p-6', featured && 'xl:p-8')}>
-        <div className="flex items-start justify-between gap-3">
+      <div className="relative z-10 flex h-full flex-col justify-between p-3 sm:p-3.5">
+        <div className="flex items-start justify-between gap-2">
           <motion.span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold backdrop-blur-md',
+              'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold backdrop-blur-md',
               active
                 ? 'border-brand/40 bg-brand text-white dark:text-[#071f14]'
-                : 'border-white/25 bg-black/35 text-white',
+                : 'border-white/25 bg-black/40 text-white',
             )}
           >
             {active ? <Check className="h-3 w-3" /> : null}
@@ -107,7 +97,7 @@ function TrackTile({
                 key={track.count}
                 initial={reduce ? false : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35 }}
+                transition={{ duration: 0.3 }}
                 className="tabular-nums"
               >
                 {formatOpen(track.count)}
@@ -119,36 +109,24 @@ function TrackTile({
 
           <span
             className={cn(
-              'inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md transition duration-300',
+              'inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-md transition duration-300',
               'group-hover:border-white/50 group-hover:bg-white group-hover:text-foreground',
               active && 'border-brand/30 bg-brand text-white dark:text-[#071f14]',
             )}
           >
             <ArrowUpRight
-              className={cn('h-4 w-4 transition duration-300', !reduce && 'group-hover:rotate-12 group-hover:scale-110')}
+              className={cn('h-3.5 w-3.5 transition duration-300', !reduce && 'group-hover:rotate-12 group-hover:scale-110')}
             />
           </span>
         </div>
 
-        <div className="mt-auto max-w-md rounded-2xl bg-black/25 p-3.5 backdrop-blur-[2px] sm:p-4">
-          <h3
-            className={cn(
-              'font-display font-semibold tracking-tight text-white drop-shadow-sm',
-              featured ? 'text-2xl leading-tight sm:text-[1.75rem] lg:text-[2rem]' : 'text-lg leading-snug sm:text-xl',
-            )}
-          >
+        <div className="mt-auto rounded-xl bg-black/30 p-2.5 backdrop-blur-[2px]">
+          <h3 className="font-display text-sm font-semibold leading-snug tracking-tight text-white drop-shadow-sm sm:text-[15px]">
             {track.name}
           </h3>
-          <p
-            className={cn(
-              'mt-2 text-sm leading-relaxed text-white/90 transition duration-300',
-              featured ? 'line-clamp-3 max-w-sm sm:text-[15px]' : 'line-clamp-2 text-[13px]',
-            )}
-          >
+          <p className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-white/85">
             {track.blurb}
           </p>
-
-          <div className="mt-4 h-px w-10 origin-left bg-white/45 transition duration-500 group-hover:w-16 group-hover:bg-brand" />
         </div>
       </div>
     </motion.button>
@@ -179,20 +157,26 @@ export function JobTracksGrid({
 
   useEffect(() => {
     let alive = true;
-    void jobsApi
-      .tracks()
+    const apply = (res: Awaited<ReturnType<typeof jobsCache.fetchTracks>>) => {
+      setTracks(
+        res.tracks.map((t) => ({
+          id: t.id as JobTrackId,
+          name: t.name,
+          blurb: t.blurb,
+          coverImage: t.coverImage,
+          coverAlt: t.coverAlt,
+          count: t.count,
+        })),
+      );
+    };
+
+    const cached = jobsCache.peekTracks();
+    if (cached) apply(cached);
+
+    void jobsCache
+      .fetchTracks()
       .then((res) => {
-        if (!alive) return;
-        setTracks(
-          res.tracks.map((t) => ({
-            id: t.id as JobTrackId,
-            name: t.name,
-            blurb: t.blurb,
-            coverImage: t.coverImage,
-            coverAlt: t.coverAlt,
-            count: t.count,
-          })),
-        );
+        if (alive) apply(res);
       })
       .catch(() => undefined);
     return () => {
@@ -258,7 +242,7 @@ export function JobTracksGrid({
         ) : null}
       </div>
 
-      <div className="relative grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 min-[480px]:gap-6 md:gap-7 xl:grid-cols-4 xl:gap-8">
+      <div className="relative grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-5">
         {tracks.map((track, index) => (
           <TrackTile
             key={track.id}

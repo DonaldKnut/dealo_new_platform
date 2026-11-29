@@ -112,7 +112,7 @@ export class ResumesService implements OnModuleInit {
         },
       });
       await this.prisma.resumeInvoice.update({ where: { id: invoice.id }, data: { authorizationUrl: session.authorization_url } });
-      return { reference, authorizationUrl: session.authorization_url };
+      return { reference, authorizationUrl: session.authorization_url, accessCode: session.access_code };
     } catch (error) {
       await this.prisma.resumeInvoice.update({ where: { id: invoice.id }, data: { status: 'CANCELLED', failureReason: 'Checkout could not be started' } });
       throw error;

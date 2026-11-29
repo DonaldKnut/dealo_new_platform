@@ -57,9 +57,9 @@ export default function DirectRecruitmentPage() {
       <StatAdvert
         items={[
           {
-            value: '₦100,000 / yr',
-            label: 'Annual company verification pass',
-            sub: 'Valid 12 full months across all permanent hires — see exact breakdown in our PDF contract.',
+            value: '₦100,000',
+            label: 'Processing fee per recruitment',
+            sub: 'Covers manual 6-point vetting & field checks — see exact breakdown in our PDF contract.',
           },
           { value: t('direct.stat2v'), label: t('direct.stat2l') },
           { value: t('direct.stat3v'), label: t('direct.stat3l') },
@@ -71,9 +71,9 @@ export default function DirectRecruitmentPage() {
         <div className="rounded-3xl border border-brand/30 bg-gradient-to-br from-brand-soft/60 via-surface-elevated to-surface p-6 shadow-sm sm:p-9">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
-              <p className="eyebrow">100% Transparent Onboarding · Valid 12 Months</p>
+              <p className="eyebrow">100% Transparent Processing · Per Recruitment</p>
               <h2 className="display-title mt-2 text-2xl font-bold text-foreground sm:text-3xl">
-                Where your ₦100,000 annual verification fee goes
+                Where your ₦100,000 processing fee goes
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-foreground/80 sm:text-base">
                 {contract.feeBreakdownSummary}

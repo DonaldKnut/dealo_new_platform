@@ -15,6 +15,34 @@ export type Topic = {
 /** Everything the assistant knows for certain about Dealo. Keep answers true; the AI may expand, never contradict. */
 export const TOPICS: Topic[] = [
   {
+    id: 'identity',
+    title: 'Who is Kobee',
+    keywords: [
+      'what is your name',
+      "what's your name",
+      'whats your name',
+      'who are you',
+      'your name',
+      'tell me about yourself',
+      'introduce yourself',
+      'kobee',
+      'sabi',
+      'are you human',
+      'are you a robot',
+      'how are you',
+      'who built you',
+      'what can you do',
+    ],
+    answer:
+      "I'm **Kobee** — Dealo's virtual co-pilot! Yes, I'm powered by artificial intelligence, built to feel like a sharp colleague rather than a stiff bot.\n\nI can help you **find real jobs in Nigeria or remote**, **rewrite your CV line by line**, **prep for interviews (including coding & Python questions)**, **compare Managed Staffing (₦70k per recruitment) vs Direct Recruitment (₦100k per recruitment)**, or **monetize a Telegram/WhatsApp job channel** on Dealo's Partner Network.\n\nWhat are we tackling today?",
+    links: [
+      { label: 'Browse jobs', href: '/jobs' },
+      { label: 'Build a free CV', href: '/resume-builder' },
+      { label: 'Request talent', href: '/hire' },
+    ],
+    suggestions: ['Help me rewrite my CV', 'Compare Managed vs Direct hiring', 'Find jobs in Lagos'],
+  },
+  {
     id: 'about',
     title: 'What Dealo is',
     keywords: ['what is dealo', 'about dealo', 'what do you do', 'tell me about dealo', 'explain dealo', 'dealo platform'],
@@ -612,7 +640,10 @@ export const SITE_PAGES: AssistantLink[] = [
   { label: 'Matches', href: '/dashboard/matches' },
   { label: 'Documents', href: '/dashboard/documents' },
   { label: 'Interviews', href: '/dashboard/interviews' },
+  { label: 'Direct Recruitment Contract (PDF)', href: '/contracts/direct-recruitment' },
+  { label: 'Managed Staffing Contract (PDF)', href: '/contracts/managed-staffing' },
   { label: 'Terms', href: '/terms' },
+  { label: 'Privacy Policy', href: '/privacy' },
 ];
 
 export const ALLOWED_HREFS = new Set([...TOPICS.flatMap((t) => t.links.map((l) => l.href)), ...SITE_PAGES.map((p) => p.href)]);

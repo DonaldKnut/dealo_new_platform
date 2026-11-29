@@ -1270,7 +1270,7 @@ vaultKey should be a short snake_case key. confidence 0-1. Skip fields you canno
         where: { id: invoice.id },
         data: { authorizationUrl: session.authorization_url },
       });
-      return { reference, authorizationUrl: session.authorization_url, pack };
+      return { reference, authorizationUrl: session.authorization_url, accessCode: session.access_code, pack };
     } catch (error) {
       await this.prisma.applyCreditInvoice.update({
         where: { id: invoice.id },

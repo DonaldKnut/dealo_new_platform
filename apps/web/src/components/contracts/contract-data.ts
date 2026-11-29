@@ -32,86 +32,86 @@ export interface ContractSpec {
 export const CONTRACTS: Record<ContractSlug, ContractSpec> = {
   'direct-recruitment': {
     slug: 'direct-recruitment',
-    docRef: 'DL-MSA-DR-2026-V2',
+    docRef: 'DL-MSA-DR-2026-V3',
     shortTitle: 'Direct Recruitment Agreement',
     fullTitle: 'Dealo Talent Network — Direct Recruitment Master Service Agreement',
     subtitle:
-      'Governs annual company verification, 6-point candidate vetting, permanent direct placement onto Client payroll, and the 90-day unconditional replacement guarantee.',
+      'Governs per-recruitment processing & verification, 6-point candidate field checks, permanent direct placement onto Client payroll, Dealo pipeline control, and the 90-day replacement guarantee.',
     effectiveDate: '29 November 2026',
-    verificationFee: '₦100,000 / year',
-    validityLabel: 'Valid for 12 consecutive months across all permanent roles',
-    billingModel: 'Annual ₦100,000 company verification + agreed placement fee upon candidate start',
+    verificationFee: '₦100,000 / recruitment',
+    validityLabel: 'Payable upfront for each Direct Recruitment request initiated by Client',
+    billingModel: '₦100,000 processing fee per recruitment + agreed placement fee upon candidate start',
     replacementWarranty: '90-day unconditional free replacement',
-    feeBreakdownTitle: 'Schedule A — Where Your ₦100,000 Annual Verification Fee Goes',
+    feeBreakdownTitle: 'Schedule A — Where Your ₦100,000 Processing & Verification Fee Goes',
     feeBreakdownSummary:
-      'One single payment unlocks 12 months of verified employer access across unlimited role briefs. Every naira directly funds real verification, field checks, and compliance infrastructure — never hidden margins.',
+      'Paid each time Client initiates a Direct Recruitment request. Every naira funds real, manual field verification, corporate compliance checks, and recruiter execution managed end-to-end by Dealo.',
     feeItems: [
       {
-        item: 'CAC & Corporate Identity Verification',
+        item: 'Employer & Role Compliance Check',
         amount: '₦15,000',
-        purpose: 'Official CAC RC/BN registry lookup, director/signatory KYC check, and anti-fraud employer trust badge.',
+        purpose: 'CAC RC/BN verification, signatory KYC, and role legitimacy check so top candidates trust the offer.',
       },
       {
-        item: 'Physical Office & Premises Verification',
-        amount: '₦20,000',
-        purpose: 'On-ground or verified geo-location confirmation of employer workplace so candidates trust legitimate offers.',
-      },
-      {
-        item: '6-Point Candidate Vetting & Field Checks',
-        amount: '₦40,000',
-        purpose: 'NIN/government ID validation, in-person residential address confirmation, guarantor outreach, and credential checks.',
-      },
-      {
-        item: 'Compliance Dossier, ATS & 12-Month Access',
+        item: 'Physical Address & Field Verification',
         amount: '₦25,000',
-        purpose: 'Dedicated recruiter workflow, structured verification dossiers, interview scheduling, and 12 months of active hiring access.',
+        purpose: 'In-person residential address confirmation and workplace verification by Dealo field officers.',
+      },
+      {
+        item: '6-Point Candidate ID & Guarantor Vetting',
+        amount: '₦40,000',
+        purpose: 'NIN/government ID validation, guarantor outreach, employment history checks, and credential verification.',
+      },
+      {
+        item: 'Curated Shortlist Dossier & Coordination',
+        amount: '₦20,000',
+        purpose: 'Dealo recruiter screening, structured verification dossiers, interview scheduling, and offer follow-through.',
       },
     ],
     sections: [
       {
-        heading: '1. Scope of Direct Recruitment Services',
+        heading: '1. Scope of Direct Recruitment & Dealo Operational Control',
         paragraphs: [
-          'Dealo Talent Network ("Dealo") agrees to source, screen, verify, and shortlist candidates for permanent employment directly onto the payroll of the verified employer organization ("Client").',
-          'Client retains sole authority over final interview selection, employment offers, compensation terms, statutory payroll deductions, and workplace management once a candidate commences work.',
+          'Dealo Talent Network ("Dealo") sources, manually verifies, screens, and shortlists candidates for permanent employment directly onto the payroll of the Client organization ("Client").',
+          'Dealo retains exclusive operational control over its internal Applicant Tracking System (ATS), screening workflows, and recruitment contracts. Employers do not access Dealo’s internal ATS directly; instead, Dealo delivers curated, verified candidate dossiers, interview schedules, and placement documentation directly to Client.',
         ],
       },
       {
-        heading: '2. Annual Employer Verification & Onboarding Fee (₦100,000 / 12 Months)',
+        heading: '2. Per-Recruitment Processing & Verification Fee (₦100,000)',
         paragraphs: [
-          'Before Dealo deploys field vetting resources or releases verified shortlists, Client pays a one-time Annual Company Verification & Onboarding Fee of ₦100,000 (One Hundred Thousand Naira).',
-          'This fee is valid for twelve (12) consecutive months from activation and covers verified employer status across all direct-hire role briefs submitted during that 12-month window. It is not charged per job unless Client requests bespoke executive or nationwide mass-vetting add-ons quoted separately in writing.',
+          'Each time Client initiates a Direct Recruitment request, Client pays a Processing & Verification Fee of ₦100,000 (One Hundred Thousand Naira) upfront before Dealo deploys field vetting resources and begins sourcing.',
+          'This fee is payable per recruitment request. Where a single brief requests multiple headcount or specialised nationwide mass vetting, Dealo confirms any adjusted processing quote in writing prior to work commencing.',
         ],
         bullets: [
-          'Activates Client’s Verified Employer badge across Dealo Jobs and talent outreach.',
-          'Funds CAC/business verification, premises confirmation, and 6-point candidate vetting infrastructure.',
-          'Non-refundable once verification checks commence, because third-party registry and field-agent costs are incurred immediately.',
+          'Payable per recruitment request to fund real manual vetting, NIN/ID checks, and physical address visits.',
+          'Ensures only serious, verified employers engage Dealo’s recruitment team and talent pool.',
+          'Non-refundable once verification and sourcing work commence, as third-party registry and field costs are incurred immediately.',
         ],
       },
       {
         heading: '3. Placement Fee & Invoicing',
         paragraphs: [
-          'In addition to the annual verification pass, a success-based placement fee (as stated in the role Order Form) becomes payable only when a Dealo-introduced candidate accepts Client’s offer and resumes duty.',
-          'Invoices are payable within seven (7) business days of candidate start date unless otherwise stated in writing. All fees are exclusive of applicable Nigerian VAT and statutory taxes.',
+          'In addition to the ₦100,000 per-recruitment processing fee, a success-based placement fee (confirmed in the role Order Form) becomes payable when a Dealo-introduced candidate accepts Client’s offer and resumes duty.',
+          'Invoices are payable within seven (7) business days of candidate start date unless stated otherwise in writing. All fees are exclusive of applicable Nigerian VAT and statutory taxes.',
         ],
       },
       {
         heading: '4. 90-Day Unconditional Replacement Guarantee',
         paragraphs: [
-          'If a placed candidate resigns, fails probation for documented performance reasons, or is terminated for cause within ninety (90) calendar days of their start date, Dealo will source, vet, and provide a replacement candidate for the same role at zero additional placement fee.',
-          'This guarantee requires that Client has paid all due invoices on time and did not materially alter the job duties, work location, or agreed remuneration after offer acceptance.',
+          'If a placed candidate resigns, fails probation for documented performance reasons, or is terminated for cause within ninety (90) calendar days of their start date, Dealo will source, verify, and provide a replacement candidate for the same role at zero additional placement fee.',
+          'This guarantee requires that Client has settled all due invoices on time and has not materially altered the agreed role duties, work location, or compensation after offer acceptance.',
         ],
       },
       {
         heading: '5. Candidate Attribution, Non-Circumvention & Partner Network',
         paragraphs: [
-          'Any candidate introduced by Dealo or via a verified Dealo Partner Network channel remains attributed to Dealo for twelve (12) months from introduction. Client agrees not to directly or indirectly hire, contract, or refer an attributed candidate to an affiliate to bypass Dealo’s placement fee.',
+          'Any candidate introduced by Dealo or bridged through a verified Dealo Partner channel remains attributed to Dealo for twelve (12) months from introduction. Client agrees not to directly or indirectly hire, contract, or refer an attributed candidate to an affiliate to bypass Dealo’s fees.',
           'Where a verified Dealo Partner sourced the candidate, Dealo settles the Partner’s revenue share directly from Dealo’s placement fee — Client never pays extra for partner-sourced talent.',
         ],
       },
       {
         heading: '6. Data Protection (NDPA) & Confidentiality',
         paragraphs: [
-          'Both parties agree to process candidate CVs, NIN/identity records, guarantor statements, and verification dossiers strictly for lawful recruitment evaluation in compliance with the Nigeria Data Protection Act (NDPA).',
+          'Both parties process candidate CVs, NIN/identity records, guarantor statements, and verification dossiers strictly for lawful recruitment evaluation in compliance with the Nigeria Data Protection Act (NDPA).',
           'Client shall not sell, publish, or repurpose candidate personal data for unsolicited marketing or unrelated screening.',
         ],
       },
@@ -119,87 +119,87 @@ export const CONTRACTS: Record<ContractSlug, ContractSpec> = {
   },
   'managed-staffing': {
     slug: 'managed-staffing',
-    docRef: 'DL-MSA-EOR-2026-V2',
+    docRef: 'DL-MSA-EOR-2026-V3',
     shortTitle: 'Managed Staffing (EOR) Agreement',
     fullTitle: 'Dealo Talent Network — Managed Staffing & Employer of Record (EOR) Agreement',
     subtitle:
-      'Governs annual EOR company onboarding, 6-point worker verification, full payroll/PAYE/pension administration, consolidated monthly invoicing, and instant free replacements.',
+      'Governs per-recruitment Managed Staffing processing, 6-point worker verification, full EOR payroll/PAYE/pension administration, consolidated monthly billing, and continuous free replacements.',
     effectiveDate: '29 November 2026',
-    verificationFee: '₦70,000 / year',
-    validityLabel: 'Valid for 12 consecutive months across unlimited managed staff',
-    billingModel: 'Annual ₦70,000 company onboarding + 1 consolidated monthly invoice (gross salary + statutory + management fee)',
+    verificationFee: '₦70,000 / recruitment',
+    validityLabel: 'Payable upfront for each Managed Staffing recruitment request initiated by Client',
+    billingModel: '₦70,000 processing fee per recruitment + 1 consolidated monthly invoice (salary + statutory + management fee)',
     replacementWarranty: 'Continuous free replacement throughout active engagement',
-    feeBreakdownTitle: 'Schedule A — Where Your ₦70,000 Annual Verification & EOR Onboarding Fee Goes',
+    feeBreakdownTitle: 'Schedule A — Where Your ₦70,000 Managed Staffing Processing Fee Goes',
     feeBreakdownSummary:
-      'Managed Staffing carries a lower ₦70,000 annual verification fee because Dealo partners with you on an ongoing monthly basis. One payment covers 12 months of verified EOR status for your entire managed workforce.',
+      'Paid each time Client initiates a Managed Staffing recruitment request. Managed Staffing carries a lower ₦70,000 processing fee (compared to ₦100,000 Direct) because Dealo partners with you on an ongoing monthly basis.',
     feeItems: [
       {
-        item: 'CAC & Corporate Compliance Check',
+        item: 'Employer & Workplace Compliance Check',
         amount: '₦15,000',
-        purpose: 'CAC RC/BN verification, authorised signatory KYC, and employer workplace safety confirmation.',
+        purpose: 'CAC RC/BN verification, signatory KYC, and workplace readiness check prior to staff deployment.',
       },
       {
-        item: 'EOR Payroll, PAYE & Pension Account Setup',
-        amount: '₦25,000',
-        purpose: 'Dedicated payroll ledger provisioning, PAYE tax remittance scheduling, Pension RSA registration, and contract templates.',
-      },
-      {
-        item: 'Candidate Vetting & Medical/Training Clearance',
+        item: 'EOR Payroll, PAYE & Pension Onboarding',
         amount: '₦20,000',
-        purpose: 'NIN validation, physical address check, guarantor verification, and role-specific medical or safety onboarding workflow.',
+        purpose: 'Worker payroll enrolment, PAYE tax registration, Pension RSA setup, and compliant EOR employment contract.',
       },
       {
-        item: 'Dedicated HR Partner & 12-Month Portal Access',
+        item: '6-Point Candidate Vetting & Clearance',
+        amount: '₦25,000',
+        purpose: 'NIN validation, physical address confirmation, guarantor verification, and role-specific medical/safety clearance.',
+      },
+      {
+        item: 'Dedicated HR Desk & Deployment Setup',
         amount: '₦10,000',
-        purpose: 'Assigned Dealo HR operations contact, attendance/dispute desk, and 12 months of active managed-staffing access.',
+        purpose: 'Assigned Dealo HR operations partner, attendance/dispute workflow, and Day-1 deployment coordination.',
       },
     ],
     sections: [
       {
-        heading: '1. Scope of Managed Staffing (Employer of Record) Services',
+        heading: '1. Scope of Managed Staffing (EOR) & Dealo Control',
         paragraphs: [
           'Under Managed Staffing, Dealo Talent Network ("Dealo") acts as the administrative Employer of Record for personnel deployed to perform day-to-day duties for the Client.',
-          'Dealo handles recruitment, 6-point verification, employment contracting, monthly payroll disbursement, statutory PAYE tax and pension remittances, leave tracking, and HR dispute resolution while Client directs daily operational tasks.',
+          'Dealo retains full control of sourcing, internal ATS tracking, employment contracting, payroll disbursement, statutory PAYE/pension remittances, and HR dispute management while Client directs daily operational tasks.',
         ],
       },
       {
-        heading: '2. Annual Verification & EOR Onboarding Fee (₦70,000 / 12 Months)',
+        heading: '2. Per-Recruitment Processing & Onboarding Fee (₦70,000)',
         paragraphs: [
-          'Prior to launching managed staffing deployment, Client pays an Annual Company Verification & EOR Onboarding Fee of ₦70,000 (Seventy Thousand Naira), valid for twelve (12) consecutive months.',
-          'This single annual pass covers your company’s verified onboarding regardless of whether you deploy one (1) staff member or fifty (50) managed staff during the year.',
+          'Each time Client initiates a Managed Staffing recruitment request, Client pays a Processing & Onboarding Fee of ₦70,000 (Seventy Thousand Naira) upfront prior to sourcing, verification, and EOR contract provisioning.',
+          'For bulk crew deployments (5+ workers under one brief), Dealo may confirm a volume processing quote in writing inside the Order Form.',
         ],
         bullets: [
-          'Lower annual verification tier (₦70,000 vs ₦100,000 Direct) designed to reward ongoing managed partnerships.',
-          'Covers CAC verification, payroll/PAYE/pension ledger onboarding, and candidate vetting setup.',
-          'Non-refundable once corporate verification and EOR account provisioning commence.',
+          'Lower processing tier (₦70,000 vs ₦100,000 Direct) designed to reward ongoing managed partnerships.',
+          'Funds CAC checks, 6-point worker verification, medical/safety clearance, and EOR payroll/tax onboarding.',
+          'Non-refundable once verification and sourcing work commence.',
         ],
       },
       {
         heading: '3. Consolidated Monthly Billing & Payroll Funding',
         paragraphs: [
           'Dealo issues one consolidated monthly invoice covering: (a) worker gross compensation, (b) statutory employer contributions (Pension, NSITF/NHF where applicable), and (c) Dealo’s agreed monthly management fee per deployed staff member.',
-          'Client agrees to fund the monthly invoice at least three (3) business days prior to the scheduled payroll run date to guarantee punctual salary payment to deployed staff.',
+          'Client agrees to fund the monthly invoice at least three (3) business days prior to the scheduled payroll run date to guarantee punctual salary disbursement to deployed staff.',
         ],
       },
       {
         heading: '4. Continuous Free Replacement & HR Management',
         paragraphs: [
-          'If a deployed managed worker underperforms, breaches workplace policy, or exits during an active engagement, Dealo initiates a vetted replacement immediately at zero additional recruitment fee.',
-          'All disciplinary notices, performance warnings, and offboarding procedures are coordinated through Dealo’s HR desk to keep Client fully compliant with Nigerian Labour Law.',
+          'If a deployed managed worker underperforms, breaches workplace policy, or exits during an active engagement, Dealo initiates a vetted replacement promptly at zero additional recruitment processing fee.',
+          'All disciplinary notices, performance warnings, and offboarding steps are managed exclusively through Dealo’s HR desk in compliance with Nigerian Labour Law.',
         ],
       },
       {
         heading: '5. Direct Conversion / Buyout & Non-Circumvention',
         paragraphs: [
-          'Client may convert any managed worker onto Client’s direct payroll at any time upon written notice and settlement of the standard conversion fee stated in the active Order Form (typically waived or reduced after 12 consecutive months of managed billing).',
-          'Client agrees not to directly hire or pay managed staff off-invoice during active deployment or within twelve (12) months of termination without Dealo’s written consent.',
+          'Client may convert a managed worker onto Client’s direct payroll upon written notice and settlement of the standard conversion fee stated in the active Order Form.',
+          'Client agrees not to directly hire, contract, or pay managed staff off-invoice during active deployment or within twelve (12) months of termination without Dealo’s written consent.',
         ],
       },
       {
         heading: '6. Data Protection (NDPA), Workplace Safety & Liability',
         paragraphs: [
           'Client agrees to maintain a safe, lawful working environment for deployed staff and to comply with applicable workplace health and safety standards.',
-          'Both parties handle payroll, identity, and verification records in strict compliance with the Nigeria Data Protection Act (NDPA).',
+          'Both parties handle payroll, identity, and verification records strictly under the Nigeria Data Protection Act (NDPA).',
         ],
       },
     ],

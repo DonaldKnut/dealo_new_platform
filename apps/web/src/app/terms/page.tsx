@@ -106,35 +106,40 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title="6. Fees, Annual Employer Verification &amp; Taxes">
+      <Section title="6. Fees, Per-Recruitment Processing &amp; Taxes">
         <p>
           Paid Services are billed according to the applicable Master Service Agreement, order form,
           invoice, subscription, or in-product credit pack terms. To protect candidates from fake
-          listings and fund real field vetting, employers pay a transparent{' '}
-          <strong className="text-foreground">Annual Company Verification &amp; Onboarding Pass</strong>{' '}
-          valid for twelve (12) consecutive months across all roles:
+          listings and fund real manual field vetting, employers pay a transparent{' '}
+          <strong className="text-foreground">Processing &amp; Verification Fee each time they initiate a recruitment request</strong>:
         </p>
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>
-            <strong className="text-foreground">Managed Staffing (Full EOR): ₦70,000 / year</strong>{' '}
-            — covers CAC &amp; corporate compliance check (₦15,000), EOR payroll/PAYE/pension ledger
-            setup (₦25,000), candidate ID/guarantor &amp; medical/training clearance workflow
-            (₦20,000), and dedicated HR partner &amp; 12-month portal access (₦10,000).{' '}
+            <strong className="text-foreground">Managed Staffing (Full EOR): ₦70,000 per recruitment</strong>{' '}
+            — covers employer &amp; workplace compliance check (₦15,000), EOR payroll/PAYE/pension
+            onboarding (₦20,000), 6-point candidate vetting &amp; medical/safety clearance
+            (₦25,000), and dedicated HR desk &amp; deployment setup (₦10,000).{' '}
             <Link href="/contracts/managed-staffing" className="font-semibold text-brand underline">
               Read Managed Staffing Contract (PDF)
             </Link>
             .
           </li>
           <li>
-            <strong className="text-foreground">Direct Recruitment: ₦100,000 / year</strong> —
-            covers CAC &amp; corporate identity verification (₦15,000), physical office/premises
-            confirmation (₦20,000), 6-point candidate vetting &amp; field checks infrastructure
-            (₦40,000), and compliance dossier, ATS &amp; 12-month verified employer access
-            (₦25,000).{' '}
+            <strong className="text-foreground">Direct Recruitment: ₦100,000 per recruitment</strong>{' '}
+            — covers employer &amp; role compliance check (₦15,000), physical address &amp; field
+            verification (₦25,000), 6-point candidate ID &amp; guarantor vetting (₦40,000), and
+            curated shortlist dossier &amp; interview coordination (₦20,000).{' '}
             <Link href="/contracts/direct-recruitment" className="font-semibold text-brand underline">
               Read Direct Recruitment Contract (PDF)
             </Link>
             .
+          </li>
+          <li>
+            <strong className="text-foreground">Dealo Operational &amp; ATS Control:</strong> Dealo
+            retains exclusive control of its internal ATS, screening pipeline, and Managed/Direct
+            staffing contracts. Employers do not access Dealo&apos;s internal ATS (ATS access is
+            restricted to Dealo staff and verified Job Partners solely to track applicants for jobs
+            they posted).
           </li>
           <li>
             <strong className="text-foreground">Placement &amp; Monthly EOR Fees:</strong> Success
@@ -146,16 +151,17 @@ export default function TermsPage() {
             <strong className="text-foreground">Partner Network Attribution:</strong> Verified Dealo
             Job Partners earn their 15%/25%/35% revenue share on completed placement/hiring fees
             from attributed hires (never added on top of employer invoices, and separate from
-            annual company verification pass fees which fund Dealo&apos;s compliance &amp; field
-            vetting infrastructure).
+            per-recruitment processing fees which fund Dealo&apos;s verification &amp; field vetting
+            costs).
           </li>
         </ul>
         <p className="mt-3">
-          Annual verification fees are non-refundable once corporate registry and field verification
-          checks commence. You are responsible for applicable Nigerian VAT and statutory taxes. Late
-          amounts may incur suspension of access and recovery costs where permitted. Optional Job
-          Agent apply credits and Premium plans are pay-as-you-go or subscription features for
-          talent users; unused prepaid credits may expire as shown in the product at purchase time.
+          Processing &amp; verification fees are payable per recruitment request and are
+          non-refundable once corporate registry and field verification checks commence. You are
+          responsible for applicable Nigerian VAT and statutory taxes. Late amounts may incur
+          suspension of access and recovery costs where permitted. Optional Job Agent apply credits
+          and Premium plans are pay-as-you-go or subscription features for talent users; unused
+          prepaid credits may expire as shown in the product at purchase time.
         </p>
       </Section>
 

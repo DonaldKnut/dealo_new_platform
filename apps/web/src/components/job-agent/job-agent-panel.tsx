@@ -62,6 +62,7 @@ import { JobAgentTour } from '@/components/job-agent/job-agent-tour';
 import { connectApplyExtension, detectApplyExtension } from '@/lib/apply-extension';
 import { jobAgentApi, type JobAgentMatchTab } from '@/lib/job-agent-api';
 import { JOB_TYPE_LABEL } from '@/lib/jobs-api';
+import { openPaystackCheckout } from '@/lib/paystack-popup';
 import { resumeApi, type SavedResume } from '@/lib/resume-api';
 import { cn } from '@/lib/utils';
 
@@ -464,8 +465,31 @@ export function JobAgentPanel() {
   const upgrade = async () => {
     setBusy('upgrade');
     try {
-      const { authorizationUrl } = await resumeApi.checkoutPremium('job-agent');
-      window.location.assign(authorizationUrl);
+      const { authorizationUrl, accessCode, reference } = await resumeApi.checkoutPremium('job-agent');
+      await openPaystackCheckout({
+        accessCode,
+        authorizationUrl,
+        onSuccess: async (ref) => {
+          try {
+            const verified = await resumeApi.verifyPremium(ref || reference);
+            if (verified.status === 'PAID' || verified.premium) {
+              toast.success('Premium unlocked!', 'Your Job Agent limits and tailored features are active now.');
+              void load();
+            } else {
+              toast.info(t('ja.toast.payPending'), t('ja.toast.payPendingBody'));
+            }
+          } catch {
+            void load();
+          } finally {
+            setBusy(null);
+          }
+        },
+        onCancel: () => setBusy(null),
+        onError: (msg) => {
+          toast.error(t('ja.toast.payFail'), msg);
+          setBusy(null);
+        },
+      });
     } catch (err) {
       toast.error(t('ja.toast.payFail'), err instanceof ApiError ? err.message : t('ja.toast.payFailBody'));
       setBusy(null);
@@ -475,8 +499,31 @@ export function JobAgentPanel() {
   const buyCredits = async (packId: string) => {
     setBusy(`pack:${packId}`);
     try {
-      const { authorizationUrl } = await jobAgentApi.checkoutCredits(packId);
-      window.location.assign(authorizationUrl);
+      const { authorizationUrl, accessCode, reference } = await jobAgentApi.checkoutCredits(packId);
+      await openPaystackCheckout({
+        accessCode,
+        authorizationUrl,
+        onSuccess: async (ref) => {
+          try {
+            const verified = await jobAgentApi.verifyCredits(ref || reference);
+            if (verified.status === 'PAID') {
+              toast.success('Credits added!', `Your new balance is ${verified.creditBalance} credits.`);
+              void load();
+            } else {
+              toast.info('Confirming credits', 'Paystack received your payment — credits will appear shortly.');
+            }
+          } catch {
+            void load();
+          } finally {
+            setBusy(null);
+          }
+        },
+        onCancel: () => setBusy(null),
+        onError: (msg) => {
+          toast.error(t('ja.toast.payFail'), msg);
+          setBusy(null);
+        },
+      });
     } catch (err) {
       toast.error(t('ja.toast.payFail'), err instanceof ApiError ? err.message : t('ja.toast.payFailBody'));
       setBusy(null);

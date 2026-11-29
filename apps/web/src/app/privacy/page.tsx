@@ -56,8 +56,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="text-foreground">Employer &amp; candidate verification data:</strong>{' '}
-            for employers enrolling in our Annual Verification &amp; Onboarding Pass (₦70,000/yr
-            Managed Staffing or ₦100,000/yr Direct Recruitment), we collect CAC RC/BN registration
+            for employers initiating a recruitment request (₦70,000 per Managed Staffing
+            recruitment or ₦100,000 per Direct Recruitment), we collect CAC RC/BN registration
             records, authorised signatory KYC, workplace/premises confirmation, and executed
             service agreements; for candidates, we collect identity documents (NIN/government ID),
             address confirmation from in-person visits, guarantor records, background-check results,

@@ -26,12 +26,12 @@ import { useModal } from '@/components/modals/modal-context';
 
 const MANAGED_FAQ = [
   {
-    q: 'Why is there a ₦70,000 annual verification & onboarding fee?',
-    a: 'It covers real, upfront compliance work: CAC & business verification, payroll/PAYE/pension ledger provisioning, candidate 6-point vetting infrastructure, and your dedicated HR desk. One payment of ₦70,000 keeps your company verified for a full 12 months — whether you manage 1 worker or 50.',
+    q: 'Why is there a ₦70,000 processing & verification fee per recruitment?',
+    a: 'It covers real, upfront compliance work every time we run a recruitment for you: CAC & workplace compliance check, EOR payroll/PAYE/pension onboarding, 6-point candidate field vetting (NIN, address visit, guarantor check), and medical/safety clearance.',
   },
   {
-    q: 'Why is Managed Staffing verification (₦70,000/yr) lower than Direct Recruitment (₦100,000/yr)?',
-    a: 'Under Managed Staffing, we partner with your business month-to-month as your Employer of Record, so we subsidize your annual onboarding pass to ₦70,000/year to make ongoing managed teams the best value on Dealo.',
+    q: 'Why is Managed Staffing processing (₦70,000) lower than Direct Recruitment (₦100,000)?',
+    a: 'Under Managed Staffing, we partner with your business month-to-month as your Employer of Record, so we keep the per-recruitment processing fee lower at ₦70,000 to make ongoing managed teams the best value on Dealo.',
   },
   {
     q: 'Can I read the Managed Staffing contract before paying?',
@@ -61,7 +61,7 @@ export default function ManagedStaffingPage() {
       <PageHero
         eyebrow="Managed Staffing · Full EOR"
         title="We hire, verify, pay, and manage your team — you focus on growth."
-        description="Scale your workforce across Nigeria without payroll headaches, PAYE/pension compliance risk, or endless HR admin. Pay one ₦70,000 annual verification & EOR onboarding pass (valid 12 months across unlimited managed hires) and receive one clean monthly invoice."
+        description="Scale your workforce across Nigeria without payroll headaches, PAYE/pension compliance risk, or endless HR admin. Pay a clear ₦70,000 processing & verification fee per recruitment and receive one clean monthly invoice while Dealo manages contracts, payroll, and compliance."
         typeTitle
         actions={
           <>
@@ -79,9 +79,9 @@ export default function ManagedStaffingPage() {
       <StatAdvert
         items={[
           {
-            value: '₦70,000 / yr',
-            label: 'Annual company verification pass',
-            sub: 'Valid 12 full months across all managed hires — read exact breakdown in our PDF contract.',
+            value: '₦70,000',
+            label: 'Processing fee per recruitment',
+            sub: 'Covers vetting, compliance & EOR onboarding — read the exact breakdown in our PDF contract.',
           },
           {
             value: '1 Invoice',
@@ -101,9 +101,9 @@ export default function ManagedStaffingPage() {
         <div className="rounded-3xl border border-brand/30 bg-gradient-to-br from-brand-soft/60 via-surface-elevated to-surface p-6 shadow-sm sm:p-9">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
-              <p className="eyebrow">100% Transparent Onboarding · Valid 12 Months</p>
+              <p className="eyebrow">100% Transparent Processing · Per Recruitment</p>
               <h2 className="display-title mt-2 text-2xl font-bold text-foreground sm:text-3xl">
-                Where your ₦70,000 annual verification fee goes
+                Where your ₦70,000 processing fee goes
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-foreground/80 sm:text-base">
                 {contract.feeBreakdownSummary}
@@ -160,7 +160,7 @@ export default function ManagedStaffingPage() {
           {
             icon: UsersRound,
             title: 'Scale from 1 to 100+ staff',
-            body: 'Your single ₦70,000 annual verification pass covers your entire company for 12 months — add roles anytime without paying verification again.',
+            body: 'Whether you are hiring one key operator or deploying a full team, Dealo handles every contract, check, and payroll run.',
           },
           {
             icon: HeartHandshake,
@@ -193,7 +193,7 @@ export default function ManagedStaffingPage() {
         illustration={
           <ol className="w-full max-w-sm space-y-3">
             {[
-              'Annual Verification & EOR Setup (₦70k/yr)',
+              'Processing & Verification (₦70k / hire)',
               'Role Brief & Monthly Quote Approval',
               '6-Point Field Vetting & Shortlist',
               'Compliant EOR Contract & Onboarding',
@@ -220,7 +220,7 @@ export default function ManagedStaffingPage() {
         reverse
         eyebrow="Compare models"
         title="Prefer to hire directly onto your own payroll?"
-        description="Direct Recruitment gives you a 12-month verified employer pass (₦100,000/yr), full 6-point candidate verification dossiers, and a 90-day unconditional free replacement warranty."
+        description="Direct Recruitment gives you full 6-point candidate verification dossiers (₦100,000 processing per recruitment) and a 90-day unconditional free replacement warranty."
         actions={
           <div className="flex flex-wrap gap-3">
             <Link href="/services/direct-recruitment" className="btn-secondary">
@@ -241,15 +241,15 @@ export default function ManagedStaffingPage() {
             <ul className="mt-4 space-y-2.5 text-sm text-foreground/85">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                <span><strong>Managed Staffing:</strong> ₦70,000/yr pass + 1 monthly payroll invoice</span>
+                <span><strong>Managed Staffing:</strong> ₦70,000 per recruitment + 1 monthly payroll invoice</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                <span><strong>Direct Recruitment:</strong> ₦100,000/yr pass + one-time hire fee on start</span>
+                <span><strong>Direct Recruitment:</strong> ₦100,000 per recruitment + placement fee on start</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                <span>Both valid for 12 months across unlimited roles</span>
+                <span>Dealo manages all vetting, contracts &amp; QA end-to-end</span>
               </li>
             </ul>
           </div>

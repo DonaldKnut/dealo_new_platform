@@ -28,7 +28,8 @@ import { createPortal } from 'react-dom';
 
 import { ModalCloseButton } from '@/components/ui/modal-close-button';
 import type { AuthSessionUser } from '@/hooks/use-auth-session';
-import { jobsApi, type TrackedApplication } from '@/lib/jobs-api';
+import type { TrackedApplication } from '@/lib/jobs-api';
+import { jobsCache } from '@/lib/jobs-cache';
 import { cn } from '@/lib/utils';
 
 import { ApplyModal } from './apply-modal';
@@ -174,29 +175,36 @@ export function TrackJobsModal({
     };
   }, [trackId, applyOpen, onClose]);
 
-  // Fetch jobs for the active track
+  // Fetch jobs for the active track (SWR: show cached immediately, refresh silently)
   useEffect(() => {
     if (!trackId) return;
     let alive = true;
-    setLoading(true);
-    void jobsApi
-      .search(
-        {
-          track: trackId,
-          type: trackId === 'internship' ? 'INTERNSHIP' : undefined,
-          q: debouncedQ || undefined,
-          remote: remoteOnly ? 'true' : undefined,
-          scope: dealoOnly ? 'dealo' : undefined,
-        },
-        1,
-      )
+    const filters = {
+      track: trackId,
+      type: trackId === 'internship' ? ('INTERNSHIP' as const) : undefined,
+      q: debouncedQ || undefined,
+      remote: remoteOnly ? ('true' as const) : undefined,
+      scope: dealoOnly ? ('dealo' as const) : undefined,
+    };
+
+    const cached = jobsCache.peekSearch(filters, 1);
+    if (cached) {
+      setResult(cached);
+      setSelectedId((cur) => (cur && cached.items.some((j) => j.id === cur) ? cur : cached.items[0]?.id ?? null));
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
+    void jobsCache
+      .fetchSearch(filters, 1)
       .then((res) => {
         if (!alive) return;
         setResult(res);
         setSelectedId((cur) => (cur && res.items.some((j) => j.id === cur) ? cur : res.items[0]?.id ?? null));
       })
       .catch(() => {
-        if (alive) setResult(null);
+        if (alive && !cached) setResult(null);
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -206,21 +214,27 @@ export function TrackJobsModal({
     };
   }, [trackId, debouncedQ, remoteOnly, dealoOnly]);
 
-  // Fetch selected job detail
+  // Fetch selected job detail (SWR: instant from cache, revalidate silently)
   useEffect(() => {
     if (!selectedId) {
       setDetail(null);
       return;
     }
     let alive = true;
-    setDetailLoading(true);
-    void jobsApi
-      .detail(selectedId)
+    const cached = jobsCache.peekDetail(selectedId);
+    if (cached) {
+      setDetail(cached);
+      setDetailLoading(false);
+    } else {
+      setDetailLoading(true);
+    }
+    void jobsCache
+      .fetchDetail(selectedId)
       .then((d) => {
         if (alive) setDetail(d);
       })
       .catch(() => {
-        if (alive) setDetail(null);
+        if (alive && !cached) setDetail(null);
       })
       .finally(() => {
         if (alive) setDetailLoading(false);
@@ -234,7 +248,7 @@ export function TrackJobsModal({
     if (!trackId || !result?.hasMore || loadingMore) return;
     setLoadingMore(true);
     try {
-      const next = await jobsApi.search(
+      const next = await jobsCache.fetchSearch(
         {
           track: trackId,
           type: trackId === 'internship' ? 'INTERNSHIP' : undefined,

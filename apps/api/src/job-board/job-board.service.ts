@@ -21,6 +21,7 @@ import type { AppEnv } from '../config/env.validation';
 import { EmailService } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { findApplyEmail, sendFormalApplicationEmail } from './apply-email';
+import { SwrCache } from './job-board-cache';
 import { FEED_INFO, isNigeria, NIGERIA_PLACES, type FeedSource, salaryRange } from './job-feeds';
 
 const ROLE_FAMILY_LABEL: Record<RoleFamily, string> = {
@@ -100,6 +101,7 @@ function plainSummary(text: string, max = 240) {
 export class JobBoardService {
   private readonly logger = new Logger(JobBoardService.name);
   private readonly appUrl: string;
+  private readonly cache = new SwrCache(450);
 
   constructor(
     private readonly prisma: PrismaService,
@@ -107,6 +109,10 @@ export class JobBoardService {
     config: ConfigService<AppEnv, true>,
   ) {
     this.appUrl = config.get('APP_URL', { infer: true }).replace(/\/$/, '');
+  }
+
+  invalidateCache() {
+    this.cache.clear();
   }
 
   // ------------------------------------------------------------------ mapping
@@ -239,6 +245,26 @@ export class JobBoardService {
   }
 
   async search(input: JobSearchInput): Promise<JobSearchResult> {
+    const key = `search:${JSON.stringify({
+      q: input.q?.trim().toLowerCase() ?? '',
+      location: input.location?.trim().toLowerCase() ?? '',
+      remote: input.remote ?? '',
+      type: input.type ?? '',
+      category: input.category?.trim().toLowerCase() ?? '',
+      track: input.track ?? '',
+      days: input.days ?? 0,
+      scope: input.scope ?? 'all',
+      page: input.page,
+      pageSize: input.pageSize,
+    })}`;
+    return this.cache.getOrLoad(
+      key,
+      { freshMs: 90_000, staleMs: 10 * 60_000 },
+      () => this.computeSearch(input),
+    );
+  }
+
+  private async computeSearch(input: JobSearchInput): Promise<JobSearchResult> {
     const wantDealo = input.scope !== 'external';
     const wantExternal = input.scope !== 'dealo';
     const take = input.page * input.pageSize;
@@ -322,43 +348,47 @@ export class JobBoardService {
 
   /** Browse grid: each curated track with a live open-job count. */
   async tracks() {
-    const base = { scope: 'all' as const, page: 1, pageSize: 8 };
-    const counts = await Promise.all(
-      JOB_TRACKS.map(async (track) => {
-        const input = { ...base, track: track.id };
-        const [dealo, external] = await Promise.all([
-          this.prisma.job.count({ where: this.dealoWhere(input) }),
-          this.prisma.externalJob.count({ where: this.externalWhere(input) }),
-        ]);
-        return { id: track.id, name: track.name, blurb: track.blurb, coverImage: track.coverImage, coverAlt: track.coverAlt, count: dealo + external };
-      }),
-    );
-    return { tracks: counts };
+    return this.cache.getOrLoad('tracks:all', { freshMs: 3 * 60_000, staleMs: 15 * 60_000 }, async () => {
+      const base = { scope: 'all' as const, page: 1, pageSize: 8 };
+      const counts = await Promise.all(
+        JOB_TRACKS.map(async (track) => {
+          const input = { ...base, track: track.id };
+          const [dealo, external] = await Promise.all([
+            this.prisma.job.count({ where: this.dealoWhere(input) }),
+            this.prisma.externalJob.count({ where: this.externalWhere(input) }),
+          ]);
+          return { id: track.id, name: track.name, blurb: track.blurb, coverImage: track.coverImage, coverAlt: track.coverAlt, count: dealo + external };
+        }),
+      );
+      return { tracks: counts };
+    });
   }
 
   async featured() {
-    const where = this.dealoWhere({ scope: 'dealo', page: 1, pageSize: 8 });
-    const [jobs, dealo, external, emailApply, latest] = await Promise.all([
-      this.prisma.job.findMany({ where, orderBy: { publishedAt: 'desc' }, take: 8, select: DEALO_JOB_SELECT }),
-      this.prisma.job.count({ where }),
-      this.prisma.externalJob.count(),
-      this.prisma.externalJob.count({ where: { applyEmail: { not: null } } }),
-      this.prisma.externalJob.findMany({ orderBy: { publishedAt: 'desc' }, take: 6, select: EXTERNAL_LIST_SELECT }),
-    ]);
-    const stayOnDealo = dealo + emailApply;
-    return {
-      dealo: jobs.map((j) => this.fromDealo(j)),
-      latest: latest.map((j) => this.fromExternal(j)),
-      counts: {
-        dealo,
-        external,
-        total: dealo + external,
-        emailApply,
-        /** Listings where the seeker can finish apply without leaving Dealo. */
-        stayOnDealo,
-        stayOnDealoShare: dealo + external > 0 ? Math.round((stayOnDealo / (dealo + external)) * 1000) / 10 : 0,
-      },
-    };
+    return this.cache.getOrLoad('featured:all', { freshMs: 2 * 60_000, staleMs: 15 * 60_000 }, async () => {
+      const where = this.dealoWhere({ scope: 'dealo', page: 1, pageSize: 8 });
+      const [jobs, dealo, external, emailApply, latest] = await Promise.all([
+        this.prisma.job.findMany({ where, orderBy: { publishedAt: 'desc' }, take: 8, select: DEALO_JOB_SELECT }),
+        this.prisma.job.count({ where }),
+        this.prisma.externalJob.count(),
+        this.prisma.externalJob.count({ where: { applyEmail: { not: null } } }),
+        this.prisma.externalJob.findMany({ orderBy: { publishedAt: 'desc' }, take: 6, select: EXTERNAL_LIST_SELECT }),
+      ]);
+      const stayOnDealo = dealo + emailApply;
+      return {
+        dealo: jobs.map((j) => this.fromDealo(j)),
+        latest: latest.map((j) => this.fromExternal(j)),
+        counts: {
+          dealo,
+          external,
+          total: dealo + external,
+          emailApply,
+          /** Listings where the seeker can finish apply without leaving Dealo. */
+          stayOnDealo,
+          stayOnDealoShare: dealo + external > 0 ? Math.round((stayOnDealo / (dealo + external)) * 1000) / 10 : 0,
+        },
+      };
+    });
   }
 
   // ------------------------------------------------------------------- detail
@@ -366,6 +396,12 @@ export class JobBoardService {
   async detail(listingId: string): Promise<JobListingDetail> {
     const [kind, id] = listingId.split('_');
     if (!id || !/^[a-f0-9]{24}$/.test(id)) throw new NotFoundException('This job is no longer listed');
+    return this.cache.getOrLoad(`detail:${listingId}`, { freshMs: 5 * 60_000, staleMs: 30 * 60_000 }, () =>
+      this.computeDetail(kind, id),
+    );
+  }
+
+  private async computeDetail(kind: string, id: string): Promise<JobListingDetail> {
     if (kind === 'dealo') {
       const job = await this.prisma.job.findFirst({
         where: { id, status: JobStatus.OPEN, organization: { is: { isActive: true, careersEnabled: true } } },

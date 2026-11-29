@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { ApiScope, blogPostInputSchema, type BlogPostInput } from '@dealo/shared';
@@ -25,6 +25,7 @@ export class BlogController {
 
   @Public()
   @Get()
+  @Header('Cache-Control', 'public, max-age=180, stale-while-revalidate=900')
   @ApiBearerAuth('api_key')
   @ApiOperation({
     summary: 'List published blog posts',
@@ -37,6 +38,7 @@ export class BlogController {
 
   @Public()
   @Get('by-slug/:slug')
+  @Header('Cache-Control', 'public, max-age=300, stale-while-revalidate=1800')
   @ApiBearerAuth('api_key')
   @RequireScopes(ApiScope.BLOG_READ)
   getBySlug(@Param('slug') slug: string) {

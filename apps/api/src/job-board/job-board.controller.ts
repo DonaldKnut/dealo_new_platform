@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   Param,
   Patch,
@@ -52,6 +53,7 @@ export class JobBoardController {
 
   @Public()
   @Get()
+  @Header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({ summary: 'Search Dealo jobs and jobs from partner boards' })
   search(@Query(new ZodValidationPipe(jobSearchSchema)) query: JobSearchInput) {
@@ -60,6 +62,7 @@ export class JobBoardController {
 
   @Public()
   @Get('featured')
+  @Header('Cache-Control', 'public, max-age=120, stale-while-revalidate=600')
   @ApiOperation({ summary: 'Newest easy-apply Dealo jobs, plus counts for the board' })
   featured() {
     return this.board.featured();
@@ -67,6 +70,7 @@ export class JobBoardController {
 
   @Public()
   @Get('tracks')
+  @Header('Cache-Control', 'public, max-age=180, stale-while-revalidate=900')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({ summary: 'Curated career tracks (internships, law, software…) with open-job counts' })
   tracks() {
@@ -75,11 +79,12 @@ export class JobBoardController {
 
   @Public()
   @Get('listing/:listingId')
+  @Header('Cache-Control', 'public, max-age=180, stale-while-revalidate=900')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({ summary: 'One job with its full description' })
   async detail(@Param('listingId') listingId: string) {
     const listing = await this.board.detail(listingId);
-    await this.board.recordListingDetailView();
+    void this.board.recordListingDetailView().catch(() => undefined);
     return listing;
   }
 
@@ -176,7 +181,9 @@ export class JobBoardController {
   @ApiCookieAuth()
   @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN)
   @ApiOperation({ summary: 'Admin: refresh partner job feeds now (Remotive still keeps its 6-hour gap)' })
-  sync() {
-    return this.feeds.syncStale(true);
+  async sync() {
+    const result = await this.feeds.syncStale(true);
+    this.board.invalidateCache();
+    return result;
   }
 }

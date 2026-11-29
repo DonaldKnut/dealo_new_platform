@@ -12,7 +12,7 @@ const en = {
     'Dealo helps Nigerian companies hire office workers and skilled trades after manual verification — identity, address, background, and training where needed. Shortlists in under 48 hours.',
   heroHire: 'Hire talent',
   heroWork: 'Find work',
-  heroFacts: ['Shortlist in 48 hours', 'Free replacement for 90 days', 'Nothing to pay up front'],
+  heroFacts: ['Shortlist in 48 hours', 'Free replacement for 90 days', 'Clear processing fee upfront'],
   sampleLabel: 'Verified profiles',
   verifiedLabel: 'Verified by Dealo',
   perMonth: '/mo',

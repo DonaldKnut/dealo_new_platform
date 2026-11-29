@@ -85,7 +85,7 @@ export function ContractPdfViewer({ spec }: { spec: ContractSpec }) {
                     : 'text-foreground/75 hover:text-foreground',
                 )}
               >
-                {slug === 'direct-recruitment' ? 'Direct Recruitment (₦100k/yr)' : 'Managed Staffing (₦70k/yr)'}
+                {slug === 'direct-recruitment' ? 'Direct Recruitment (₦100k / hire)' : 'Managed Staffing (₦70k / hire)'}
               </Link>
             );
           })}

@@ -58,7 +58,7 @@ export const jobAgentApi = {
       { method: 'POST', json: body },
     ),
   checkoutCredits: (packId: string) =>
-    apiFetch<{ reference: string; authorizationUrl: string; pack: { id: string; credits: number; priceMinor: number; label: string } }>(
+    apiFetch<{ reference: string; authorizationUrl: string; accessCode?: string; pack: { id: string; credits: number; priceMinor: number; label: string } }>(
       '/job-agent/credits/checkout',
       { method: 'POST', json: { packId } },
     ),

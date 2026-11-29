@@ -1433,7 +1433,7 @@ function Message({
             ) : null}
             {item.source ? (
               <span className="ml-auto text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                {item.source === 'ai' ? 'Dealo AI' : 'Guide'}
+                {item.source === 'ai' ? 'Kobee' : 'Kobee · Guide'}
               </span>
             ) : null}
           </div>

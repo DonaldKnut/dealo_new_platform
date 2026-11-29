@@ -35,6 +35,7 @@ import { useToast } from '@/components/ui/toast';
 import { useAuthSession } from '@/hooks/use-auth-session';
 import { ApiError } from '@/lib/api';
 import { JOB_TYPE_LABEL, jobsApi, type JobFilters, type TrackedApplication } from '@/lib/jobs-api';
+import { jobsCache } from '@/lib/jobs-cache';
 import { rememberReturnTo } from '@/lib/resume-api';
 import { cn } from '@/lib/utils';
 
@@ -103,6 +104,7 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
   const [result, setResult] = useState<JobSearchResult | null>(null);
   const [items, setItems] = useState<JobListing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [featured, setFeatured] = useState<JobListing[]>([]);
   const [detail, setDetail] = useState<JobListingDetail | null>(null);
@@ -112,7 +114,6 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
   const [applyOpen, setApplyOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [trackModalId, setTrackModalId] = useState<JobTrackId | null>(null);
-  const detailCache = useRef(new Map<string, JobListingDetail>());
   const listTop = useRef<HTMLDivElement>(null);
 
   const setParams = useCallback(
@@ -136,16 +137,35 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
     setQ(filters.q ?? '');
     setWhere(filters.location ?? '');
     let active = true;
-    setLoading(true);
-    jobsApi
-      .search(filters, 1)
+
+    // Instant SWR hydration: show previously fetched jobs immediately while refreshing in background
+    const cached = jobsCache.peekSearch(filters, 1);
+    if (cached) {
+      setResult(cached);
+      setItems(cached.items);
+      setLoading(false);
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+      setRefreshing(false);
+    }
+
+    jobsCache
+      .fetchSearch(filters, 1)
       .then((res) => {
         if (!active) return;
         setResult(res);
         setItems(res.items);
       })
-      .catch(() => active && toast.error('Could not load jobs', 'Check your connection and try again.'))
-      .finally(() => active && setLoading(false));
+      .catch(() => {
+        if (active && !cached) toast.error('Could not load jobs', 'Check your connection and try again.');
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      });
     return () => {
       active = false;
     };
@@ -153,8 +173,10 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
   }, [filterKey]);
 
   useEffect(() => {
-    jobsApi
-      .featured()
+    const cached = jobsCache.peekFeatured();
+    if (cached) setFeatured(cached.dealo);
+    jobsCache
+      .fetchFeatured()
       .then((f) => setFeatured(f.dealo))
       .catch(() => undefined);
   }, []);
@@ -177,23 +199,25 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
       setDetail(null);
       return;
     }
-    const cached = detailCache.current.get(activeId);
+    const cached = jobsCache.peekDetail(activeId);
     if (cached) {
       setDetail(cached);
-      return;
+      setDetailLoading(false);
+    } else {
+      setDetailLoading(true);
     }
     let active = true;
-    setDetailLoading(true);
-    jobsApi
-      .detail(activeId)
+    jobsCache
+      .fetchDetail(activeId)
       .then((d) => {
-        detailCache.current.set(activeId, d);
         if (active) setDetail(d);
       })
       .catch((err) => {
         if (!active) return;
-        setDetail(null);
-        if (selectedId) toast.error('Job not found', err instanceof ApiError ? err.message : 'It may have closed.');
+        if (!cached) {
+          setDetail(null);
+          if (selectedId) toast.error('Job not found', err instanceof ApiError ? err.message : 'It may have closed.');
+        }
       })
       .finally(() => active && setDetailLoading(false));
     return () => {
@@ -210,7 +234,7 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
     if (!result) return;
     setLoadingMore(true);
     try {
-      const res = await jobsApi.search(filters, result.page + 1);
+      const res = await jobsCache.fetchSearch(filters, result.page + 1);
       setResult(res);
       setItems((current) => [...current, ...res.items.filter((job) => !current.some((c) => c.id === job.id))]);
     } catch {
@@ -457,6 +481,11 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
               <strong className="font-bold tabular-nums text-foreground dark:text-white">{result ? result.total.toLocaleString() : '…'}</strong> open jobs
+              {refreshing ? (
+                <span className="ml-1 inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand-soft/80 px-2 py-0.5 text-[10px] font-semibold text-brand dark:border-[#9dff6b]/30 dark:bg-[#9dff6b]/15 dark:text-[#9dff6b]">
+                  <Loader2 className="h-2.5 w-2.5 animate-spin" /> Syncing new jobs
+                </span>
+              ) : null}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Zap className="h-3.5 w-3.5 text-brand dark:text-[#9dff6b]" /> Easy apply on Dealo jobs

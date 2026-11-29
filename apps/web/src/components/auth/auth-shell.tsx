@@ -246,7 +246,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       </aside>
 
       <section className="section-atmosphere relative flex h-svh min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="relative z-10 hidden shrink-0 items-center justify-between gap-3 border-b border-border/80 px-4 py-3 min-[340px]:px-5 sm:px-8 lg:flex">
+        <div className="relative z-30 hidden shrink-0 items-center justify-between gap-3 border-b border-border/80 px-4 py-3 min-[340px]:px-5 sm:px-8 lg:flex">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-foreground"
@@ -260,7 +260,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <div className="relative z-10 flex shrink-0 items-center justify-end gap-2 px-4 pt-3 lg:hidden">
+        <div className="relative z-30 flex shrink-0 items-center justify-end gap-2 px-4 pt-3 lg:hidden">
           <LanguageSwitcher />
           <ThemeToggle />
         </div>

@@ -7,29 +7,36 @@ import { BlogPostStatus } from '@prisma/client';
 import type { BlogPostInput } from '@dealo/shared';
 
 import { AuditLogService } from '../common/audit-log.service';
+import { SwrCache } from '../job-board/job-board-cache';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class BlogService {
+  private readonly cache = new SwrCache(120);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
   ) {}
 
   listPublic() {
-    return this.prisma.blogPost.findMany({
-      where: { status: BlogPostStatus.PUBLISHED },
-      orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }],
-      take: 100,
-    });
+    return this.cache.getOrLoad('blog:list', { freshMs: 3 * 60_000, staleMs: 15 * 60_000 }, () =>
+      this.prisma.blogPost.findMany({
+        where: { status: BlogPostStatus.PUBLISHED },
+        orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }],
+        take: 100,
+      }),
+    );
   }
 
   async getBySlugPublic(slug: string) {
-    const post = await this.prisma.blogPost.findFirst({
-      where: { slug, status: BlogPostStatus.PUBLISHED },
+    return this.cache.getOrLoad(`blog:slug:${slug}`, { freshMs: 5 * 60_000, staleMs: 30 * 60_000 }, async () => {
+      const post = await this.prisma.blogPost.findFirst({
+        where: { slug, status: BlogPostStatus.PUBLISHED },
+      });
+      if (!post) throw new NotFoundException('Post not found');
+      return post;
     });
-    if (!post) throw new NotFoundException('Post not found');
-    return post;
   }
 
   listAdmin() {
@@ -74,6 +81,7 @@ export class BlogService {
       metadata: { slug: post.slug, status: post.status },
     });
 
+    this.cache.clear();
     return post;
   }
 
