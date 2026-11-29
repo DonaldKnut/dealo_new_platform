@@ -757,9 +757,9 @@ export function HomeHow() {
       id: 'direct',
       tier: 'TIER 01 · DIRECT HIRE',
       badge: 'Permanent Staff',
-      tagline: 'Direct Hire · 0% Upfront',
-      pricingHighlight: 'One-time fee',
-      pricingSub: 'Pay only after candidate starts',
+      tagline: 'Direct Hire · Verified Employers',
+      pricingHighlight: '₦100,000 / yr verification',
+      pricingSub: 'Valid 12 months · covers company & 6-point vetting + hire fee on placement',
       popular: false,
       Icon: Building2,
       accentGradient: 'from-emerald-500/15 via-teal-500/5 to-transparent',
@@ -767,36 +767,38 @@ export function HomeHow() {
       iconBox: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:border-[#7cff4d]/30 dark:bg-[#7cff4d]/10 dark:text-[#7cff4d]',
       bestFor: 'Core office staff & permanent team leads',
       perks: [
+        '12-month verified employer pass across all permanent roles',
         'Candidate joins your company payroll directly',
-        'One-time fee billed only after candidate starts',
-        'Complete 6-point verification dossier included',
+        'Complete 6-point ID, address & guarantor verification included',
         '90-day unconditional free replacement warranty',
       ],
-      telemetry: '0% Upfront · 90-Day Guarantee',
+      telemetry: '₦100k Annual Verification · 90-Day Guarantee',
       ctaText: 'About direct hiring',
+      contractHref: '/contracts/direct-recruitment',
     },
     {
       id: 'managed',
       tier: 'TIER 02 · FULL EOR',
       badge: 'Full HR & Payroll',
       tagline: 'Dealo Managed Staffing',
-      pricingHighlight: '1 Consolidated monthly bill',
-      pricingSub: 'Zero employer liability or payroll hassle',
+      pricingHighlight: '₦70,000 / yr verification',
+      pricingSub: 'Valid 12 months · covers EOR setup + 1 consolidated monthly invoice',
       popular: true,
-      popularLabel: 'Most Popular for Businesses',
+      popularLabel: 'Best Value for Businesses',
       Icon: ShieldCheck,
       accentGradient: 'from-emerald-500/25 via-teal-500/15 to-emerald-950/20',
       hoverBorder: 'border-emerald-500/60 shadow-[0_24px_70px_-20px_rgba(16,185,129,0.3)] dark:border-[#7cff4d]/60 dark:shadow-[0_24px_70px_-20px_rgba(124,255,77,0.25)]',
       iconBox: 'border-emerald-500/35 bg-emerald-600 text-white dark:bg-[#7cff4d] dark:text-[#062417] shadow-md',
       bestFor: 'Growing companies & distributed teams',
       perks: [
+        '12-month verified EOR employer onboarding across unlimited hires',
         'We employ them: payroll, pensions & PAYE handled',
         'Single consolidated monthly invoice for your books',
         'Guaranteed instant candidate replacements free',
-        'Dedicated Dealo HR partner & dispute management',
       ],
-      telemetry: '100% Tax & Pension Compliant',
+      telemetry: '₦70k Annual Verification · 100% Tax & Pension Compliant',
       ctaText: 'About managed staff',
+      contractHref: '/contracts/managed-staffing',
     },
     {
       id: 'contract',
@@ -804,7 +806,7 @@ export function HomeHow() {
       badge: 'On-Demand & Daily Cover',
       tagline: 'Flexible Project Dispatch',
       pricingHighlight: 'Flat, transparent daily rate',
-      pricingSub: 'Book by the day or project week',
+      pricingSub: 'Book by the day or project week — quote confirmed before dispatch',
       popular: false,
       Icon: Clock,
       accentGradient: 'from-amber-500/15 via-emerald-500/5 to-transparent',
@@ -819,6 +821,7 @@ export function HomeHow() {
       ],
       telemetry: '< 24h Deployment · Flat Daily Rates',
       ctaText: 'About daily workers',
+      contractHref: null,
     },
   ] as const;
 
@@ -842,7 +845,7 @@ export function HomeHow() {
 
         <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
           {[
-            'Zero Upfront Cost',
+            '12-Month Verified Access',
             '48-Hour Shortlist Delivery',
             'Physical Field Vetting',
             '90-Day Free Replacement',
@@ -967,46 +970,57 @@ export function HomeHow() {
                       <Icon className="h-5 w-5" />
                     </span>
                     <div>
-                      <p className="font-mono text-[11px] font-bold tracking-widest text-foreground/45">{meta.tier}</p>
-                      <p className="text-xs font-semibold text-foreground/70">{meta.badge}</p>
+                      <p className="font-mono text-[11px] font-bold tracking-widest text-foreground/75">{meta.tier}</p>
+                      <p className="text-xs font-semibold text-foreground/90">{meta.badge}</p>
                     </div>
                   </div>
 
                   <h4 className="mt-6 font-display text-[1.45rem] font-bold leading-tight tracking-tight text-foreground sm:text-[1.6rem]">
                     {w.title}
                   </h4>
-                  <p className="mt-2.5 text-sm leading-relaxed text-foreground/75">{w.body}</p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-foreground/85">{w.body}</p>
 
-                  <div className="mt-6 rounded-2xl border border-border/70 bg-background/50 px-4 py-3.5 dark:border-zinc-800/80 dark:bg-black/25">
+                  <div className="mt-6 rounded-2xl border border-border/80 bg-background/65 px-4 py-3.5 dark:border-zinc-700/80 dark:bg-black/35">
                     <p className="font-display text-xl font-bold tracking-tight text-foreground">{meta.pricingHighlight}</p>
-                    <p className="mt-0.5 text-xs font-medium text-foreground/60">{meta.pricingSub}</p>
+                    <p className="mt-0.5 text-xs font-medium text-foreground/80">{meta.pricingSub}</p>
                   </div>
 
                   <p className="mt-6 text-[11px] font-bold tracking-[0.12em] text-brand uppercase">Best for</p>
-                  <p className="mt-1.5 text-sm font-medium text-foreground">{meta.bestFor}</p>
+                  <p className="mt-1.5 text-sm font-semibold text-foreground">{meta.bestFor}</p>
 
                   <ul className="mt-5 flex-1 space-y-3 border-t border-border/60 pt-5 dark:border-zinc-800/70">
                     {meta.perks.map((perk) => (
-                      <li key={perk} className="flex items-start gap-2.5 text-sm leading-snug text-foreground/80">
+                      <li key={perk} className="flex items-start gap-2.5 text-sm leading-snug text-foreground/90">
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                         <span>{perk}</span>
                       </li>
                     ))}
                   </ul>
 
-                  <p className="mt-5 text-xs font-semibold text-foreground/55">{meta.telemetry}</p>
+                  <p className="mt-5 text-xs font-semibold text-foreground/75">{meta.telemetry}</p>
 
-                  <Link
-                    href={w.href}
-                    className={
-                      featured
-                        ? 'btn-primary mt-6 inline-flex w-full items-center justify-center gap-2 py-3 text-sm shadow-lg shadow-brand/20'
-                        : 'btn-secondary mt-6 inline-flex w-full items-center justify-center gap-2 py-3 text-sm'
-                    }
-                  >
-                    <span>{w.link}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  <div className="mt-6 flex flex-col gap-2.5">
+                    <Link
+                      href={w.href}
+                      className={
+                        featured
+                          ? 'btn-primary inline-flex w-full items-center justify-center gap-2 py-3 text-sm shadow-lg shadow-brand/20'
+                          : 'btn-secondary inline-flex w-full items-center justify-center gap-2 py-3 text-sm'
+                      }
+                    >
+                      <span>{w.link}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    {meta.contractHref ? (
+                      <Link
+                        href={meta.contractHref}
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-surface/70 px-3 py-2 text-xs font-semibold text-foreground/85 transition hover:border-brand hover:text-brand"
+                      >
+                        <FileText className="h-3.5 w-3.5 text-brand" />
+                        Read service agreement (PDF)
+                      </Link>
+                    ) : null}
+                  </div>
                 </div>
               </motion.article>
             );

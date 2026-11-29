@@ -58,7 +58,7 @@ export function PageHero({
             </motion.h1>
           )}
           <motion.p
-            className="mt-3 max-w-2xl text-xs leading-relaxed text-muted min-[340px]:mt-5 min-[340px]:text-base sm:text-lg"
+            className="mt-3 max-w-2xl text-xs leading-relaxed text-foreground/80 min-[340px]:mt-5 min-[340px]:text-base sm:text-lg"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.12 }}

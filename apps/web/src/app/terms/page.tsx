@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { LegalHighlightSection } from '@/components/legal/legal-section-highlight';
+
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description: 'Terms governing use of the Dealo Talent Network platform and services.',
@@ -104,19 +106,56 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title="6. Fees and taxes">
+      <Section title="6. Fees, Annual Employer Verification &amp; Taxes">
         <p>
-          Paid Services are billed according to the applicable order form, invoice, subscription, or
-          in-product credit pack terms. Standard processing fees for manual candidate verification
-          (identity, address confirmation, background checks, and medical/training where required)
-          are currently ₦70,000 per direct-hire role and ₦50,000 per managed-staffing placement,
-          unless a written quote or order form states otherwise. Monthly managed rates, crew size,
-          and ongoing cover are quoted separately after the brief. Fees are generally non-refundable
-          except where required by law or expressly stated in writing. You are responsible for
-          applicable taxes. Late amounts may incur suspension of access and recovery costs where
-          permitted. Optional Job Agent apply credits and Premium plans are pay-as-you-go or
-          subscription features for talent users; unused prepaid credits may expire as shown in the
-          product at purchase time.
+          Paid Services are billed according to the applicable Master Service Agreement, order form,
+          invoice, subscription, or in-product credit pack terms. To protect candidates from fake
+          listings and fund real field vetting, employers pay a transparent{' '}
+          <strong className="text-foreground">Annual Company Verification &amp; Onboarding Pass</strong>{' '}
+          valid for twelve (12) consecutive months across all roles:
+        </p>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li>
+            <strong className="text-foreground">Managed Staffing (Full EOR): ₦70,000 / year</strong>{' '}
+            — covers CAC &amp; corporate compliance check (₦15,000), EOR payroll/PAYE/pension ledger
+            setup (₦25,000), candidate ID/guarantor &amp; medical/training clearance workflow
+            (₦20,000), and dedicated HR partner &amp; 12-month portal access (₦10,000).{' '}
+            <Link href="/contracts/managed-staffing" className="font-semibold text-brand underline">
+              Read Managed Staffing Contract (PDF)
+            </Link>
+            .
+          </li>
+          <li>
+            <strong className="text-foreground">Direct Recruitment: ₦100,000 / year</strong> —
+            covers CAC &amp; corporate identity verification (₦15,000), physical office/premises
+            confirmation (₦20,000), 6-point candidate vetting &amp; field checks infrastructure
+            (₦40,000), and compliance dossier, ATS &amp; 12-month verified employer access
+            (₦25,000).{' '}
+            <Link href="/contracts/direct-recruitment" className="font-semibold text-brand underline">
+              Read Direct Recruitment Contract (PDF)
+            </Link>
+            .
+          </li>
+          <li>
+            <strong className="text-foreground">Placement &amp; Monthly EOR Fees:</strong> Success
+            placement fees (Direct Recruitment), consolidated monthly payroll &amp; management rates
+            (Managed Staffing), and flat daily rates (Contract Cover) are confirmed in writing via
+            your Order Form prior to deployment.
+          </li>
+          <li>
+            <strong className="text-foreground">Partner Network Attribution:</strong> Verified Dealo
+            Job Partners earn their 15%/25%/35% revenue share on completed placement/hiring fees
+            from attributed hires (never added on top of employer invoices, and separate from
+            annual company verification pass fees which fund Dealo&apos;s compliance &amp; field
+            vetting infrastructure).
+          </li>
+        </ul>
+        <p className="mt-3">
+          Annual verification fees are non-refundable once corporate registry and field verification
+          checks commence. You are responsible for applicable Nigerian VAT and statutory taxes. Late
+          amounts may incur suspension of access and recovery costs where permitted. Optional Job
+          Agent apply credits and Premium plans are pay-as-you-go or subscription features for
+          talent users; unused prepaid credits may expire as shown in the product at purchase time.
         </p>
       </Section>
 
@@ -157,7 +196,17 @@ export default function TermsPage() {
         </ul>
       </Section>
 
-      <Section title="7A. Partner Network, Placement Fee Sharing &amp; Channel Bridges">
+      <LegalHighlightSection
+        id="partner-network"
+        title="7A. Partner Network, Placement Fee Sharing &amp; Channel Bridges"
+        badge="Jumped to Partner Rules · Section 7A"
+        summaryPoints={[
+          'Employer pays 1 Dealo fee; Dealo shares 15%–35% fairly by work done',
+          'Candidate ownership deduplicated by email/phone (Dealo-first stays Dealo’s)',
+          '90-day replacement guarantee hold before monthly Paystack/bank payout',
+          'Strictly ₦0 fees to job seekers — scam posts auto-rejected & suspended',
+        ]}
+      >
         <p>
           Dealo operates a verified Job Partner Network for vetted recruiters, community operators,
           and Telegram, WhatsApp, or multi-platform job channel owners (“Partners”). Participation
@@ -218,7 +267,7 @@ export default function TermsPage() {
             off-platform, or harvest candidate contact details outside authorized workflows.
           </li>
         </ul>
-      </Section>
+      </LegalHighlightSection>
 
       <Section title="8. Acceptable use">
         <p>You must not:</p>

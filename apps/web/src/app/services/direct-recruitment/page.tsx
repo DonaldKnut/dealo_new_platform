@@ -6,6 +6,7 @@ import {
   Building2,
   ClipboardCheck,
   ClipboardList,
+  FileText,
   MessageSquare,
   Search,
   ShieldCheck,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
+import { CONTRACTS } from '@/components/contracts/contract-data';
 import { useLocale } from '@/components/i18n/locale-context';
 import { CtaBanner } from '@/components/marketing/cta-banner';
 import { FeatureAdGrid } from '@/components/marketing/feature-ad-grid';
@@ -26,6 +28,7 @@ import { useModal } from '@/components/modals/modal-context';
 export default function DirectRecruitmentPage() {
   const { open } = useModal();
   const { t } = useLocale();
+  const contract = CONTRACTS['direct-recruitment'];
 
   return (
     <div>
@@ -43,8 +46,9 @@ export default function DirectRecruitmentPage() {
             >
               {t('direct.cta')}
             </button>
-            <Link href="/auth/register" className="btn-secondary">
-              {t('direct.register')}
+            <Link href="/contracts/direct-recruitment" className="btn-secondary inline-flex items-center gap-2">
+              <FileText className="h-4 w-4 text-brand" />
+              Read Direct Contract (PDF)
             </Link>
           </>
         }
@@ -52,11 +56,56 @@ export default function DirectRecruitmentPage() {
 
       <StatAdvert
         items={[
-          { value: t('direct.stat1v'), label: t('direct.stat1l') },
+          {
+            value: '₦100,000 / yr',
+            label: 'Annual company verification pass',
+            sub: 'Valid 12 full months across all permanent hires — see exact breakdown in our PDF contract.',
+          },
           { value: t('direct.stat2v'), label: t('direct.stat2l') },
           { value: t('direct.stat3v'), label: t('direct.stat3l') },
         ]}
       />
+
+      {/* Transparent ₦100k Annual Verification Breakdown Band */}
+      <section className="container-page py-12 sm:py-16">
+        <div className="rounded-3xl border border-brand/30 bg-gradient-to-br from-brand-soft/60 via-surface-elevated to-surface p-6 shadow-sm sm:p-9">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="eyebrow">100% Transparent Onboarding · Valid 12 Months</p>
+              <h2 className="display-title mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+                Where your ₦100,000 annual verification fee goes
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/80 sm:text-base">
+                {contract.feeBreakdownSummary}
+              </p>
+            </div>
+            <Link
+              href="/contracts/direct-recruitment"
+              className="btn-primary inline-flex shrink-0 items-center gap-2 self-start lg:self-center"
+            >
+              <FileText className="h-4 w-4" />
+              Open Full Contract (PDF)
+            </Link>
+          </div>
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {contract.feeItems.map((row) => (
+              <div
+                key={row.item}
+                className="rounded-2xl border border-border/80 bg-surface-elevated p-4 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-foreground">{row.item}</span>
+                  <span className="shrink-0 rounded-full bg-brand/15 px-2.5 py-0.5 text-xs font-bold text-brand">
+                    {row.amount}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-foreground/80">{row.purpose}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <FeatureAdGrid
         eyebrow="Clear steps"

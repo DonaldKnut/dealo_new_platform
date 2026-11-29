@@ -24,7 +24,7 @@ export function FeatureAdGrid({
           <h2 className="display-title mt-3 text-[1.55rem] text-foreground min-[340px]:text-3xl sm:text-4xl lg:text-5xl">
             {title}
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted min-[340px]:mt-4 min-[340px]:text-base sm:text-lg">
+          <p className="mt-3 text-sm leading-relaxed text-foreground/80 min-[340px]:mt-4 min-[340px]:text-base sm:text-lg">
             {description}
           </p>
         </div>

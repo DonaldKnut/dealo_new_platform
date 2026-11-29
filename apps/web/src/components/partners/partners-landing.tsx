@@ -1,14 +1,19 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowLeft,
   ArrowRight,
   BadgeCheck,
   BriefcaseBusiness,
   Building2,
+  Check,
   CheckCircle2,
   Clock,
+  ExternalLink,
+  FileCheck2,
   Globe,
+  Layers,
   LoaderCircle,
   Lock,
   MessageCircle,
@@ -22,8 +27,12 @@ import {
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { z } from 'zod';
 
+import { useLocale } from '@/components/i18n/locale-context';
+import type { Locale } from '@/components/i18n/dictionaries';
 import { useModal } from '@/components/modals/modal-context';
+import { CacRegistrationCallout } from '@/components/shared/cac-registration-callout';
 import { ModalCloseButton } from '@/components/ui/modal-close-button';
 import { isJobPartner, isStaffRole, useAuthSession } from '@/hooks/use-auth-session';
 import { ApiError } from '@/lib/api';
@@ -103,6 +112,52 @@ const TIERS = [
   },
 ];
 
+const EMPLOYER_BENEFITS = [
+  {
+    icon: Wallet,
+    title: 'One single Dealo fee',
+    desc: 'Partner share comes out of Dealo’s margin—never added on top of your invoice.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Full 6-point field verification',
+    desc: 'Every candidate still passes ID, physical home address, medical & guarantor checks.',
+  },
+  {
+    icon: Clock,
+    title: '90-day free replacement intact',
+    desc: 'If a hire doesn’t work out within 90 days, Dealo replaces them at zero extra cost.',
+  },
+  {
+    icon: Lock,
+    title: 'Confidential company protection',
+    desc: 'Your brand identity stays shielded behind Dealo during sensitive executive or team searches.',
+  },
+];
+
+const PARTNER_BENEFITS = [
+  {
+    icon: Webhook,
+    title: 'Multi-platform bridge in minutes',
+    desc: 'Connect Telegram, WhatsApp, X, LinkedIn, or any custom webhook without leaving your audience.',
+  },
+  {
+    icon: Layers,
+    title: 'Zero DM chaos',
+    desc: 'Applicants apply with 1-tap Dealo CVs & Job Agent matching—every CV lands neatly in one place.',
+  },
+  {
+    icon: FileCheck2,
+    title: 'Dedicated Partner Hub',
+    desc: 'Track CVs, coarse hiring progress (Applied → Hired), and your live 90-day payout ledger.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Fair 15%–35% placement share',
+    desc: 'Earn a transparent cut of Dealo’s placement fee on every confirmed hire you source.',
+  },
+];
+
 /** Bespoke theme-responsive architectural illustration of the Multi-Platform Channel Bridge. */
 function BridgeArchitectureIllustration() {
   return (
@@ -141,22 +196,18 @@ function BridgeArchitectureIllustration() {
             </linearGradient>
           </defs>
 
-          {/* Subtle architectural dot grid */}
           <pattern id="partnerDots" width="18" height="18" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="var(--border)" />
           </pattern>
           <rect x="0" y="0" width="540" height="310" rx="18" fill="url(#partnerDots)" opacity="0.55" />
 
-          {/* Connecting curved data paths: Channels -> Shield */}
           <path d="M 142 62 C 195 62, 198 152, 232 152" stroke="url(#bridgeLine)" strokeWidth="2.2" strokeDasharray="5 5" />
           <path d="M 142 152 L 232 152" stroke="url(#bridgeLine)" strokeWidth="2.4" />
           <path d="M 142 242 C 195 242, 198 152, 232 152" stroke="url(#bridgeLine)" strokeWidth="2.2" strokeDasharray="5 5" />
 
-          {/* Connecting curved data paths: Shield -> Outputs */}
           <path d="M 318 152 C 350 152, 355 82, 386 82" stroke="url(#bridgeLine)" strokeWidth="2.2" />
           <path d="M 318 152 C 350 152, 355 222, 386 222" stroke="url(#bridgeLine)" strokeWidth="2.2" />
 
-          {/* Left Channel Nodes */}
           {/* Telegram */}
           <g>
             <rect x="16" y="34" width="126" height="56" rx="14" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" />
@@ -193,7 +244,7 @@ function BridgeArchitectureIllustration() {
             <text x="275" y="187" textAnchor="middle" fill="var(--brand)" fontSize="9" fontWeight="700">0-Fee Check</text>
           </g>
 
-          {/* Right Output 1: Live Dealo ATS + Job Agent */}
+          {/* Right Output 1 */}
           <g>
             <rect x="386" y="34" width="138" height="96" rx="16" fill="var(--surface)" stroke="var(--brand)" strokeWidth="1.5" />
             <rect x="400" y="48" width="66" height="16" rx="8" fill="var(--brand-soft)" />
@@ -204,7 +255,7 @@ function BridgeArchitectureIllustration() {
             <rect x="400" y="108" width="84" height="8" rx="4" fill="var(--brand)" />
           </g>
 
-          {/* Right Output 2: Fair Split Payout */}
+          {/* Right Output 2 */}
           <g>
             <rect x="386" y="174" width="138" height="96" rx="16" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" />
             <rect x="400" y="188" width="76" height="16" rx="8" fill="var(--brand-soft)" />
@@ -220,65 +271,245 @@ function BridgeArchitectureIllustration() {
   );
 }
 
-/** Bespoke architectural illustration of the 1-Fee Fair Split Model. */
+/** Animated, ultra-premium 3-Step Money Flow Showcase. */
 function FairSplitDiagram() {
+  const reduce = useReducedMotion();
+  const [activeStep, setActiveStep] = useState(0);
+
+  useEffect(() => {
+    if (reduce) return;
+    const id = window.setInterval(() => setActiveStep((s) => (s + 1) % 3), 3200);
+    return () => window.clearInterval(id);
+  }, [reduce]);
+
+  const steps = [
+    {
+      step: 'STEP 01 · EMPLOYER',
+      title: '1 Transparent Fee',
+      metric: '100% single invoice',
+      desc: 'Paid to Dealo only when a verified candidate joins. Never a double agency charge.',
+      icon: Building2,
+      pill: 'No markup added',
+    },
+    {
+      step: 'STEP 02 · DEALO OPS',
+      title: '65% – 85% Retained',
+      metric: 'Vetting & 90-day cover',
+      desc: 'Funds in-person ID, physical address audits, guarantors, ATS, and the 90-day replacement guarantee.',
+      icon: ShieldCheck,
+      pill: 'Full risk covered',
+    },
+    {
+      step: 'STEP 03 · PARTNER',
+      title: '15% – 35% Payout',
+      metric: 'Released after 90 days',
+      desc: 'Paid monthly via Paystack or bank transfer once the 90-day retention window clears.',
+      icon: Wallet,
+      pill: 'Scales with work',
+    },
+  ];
+
   return (
-    <div className="overflow-hidden rounded-3xl border border-border bg-surface-elevated p-5 shadow-xs sm:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="relative overflow-hidden rounded-3xl border border-brand/25 bg-surface-elevated p-5 shadow-[0_24px_60px_-28px_color-mix(in_srgb,var(--brand)_22%,transparent)] sm:p-8">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-24 left-1/2 h-56 w-96 -translate-x-1/2 rounded-full bg-brand/10 blur-3xl"
+      />
+
+      <div className="relative flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold tracking-[0.14em] text-brand uppercase">How the money flows</p>
-          <h3 className="mt-1 font-display text-xl text-foreground">One employer fee. Fairly shared by work done.</h3>
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-brand uppercase">
+            <Sparkles className="h-3.5 w-3.5" />
+            How the money flows
+          </p>
+          <h3 className="display-title mt-1 text-2xl text-foreground sm:text-3xl">
+            One employer fee. Fairly shared by work done.
+          </h3>
         </div>
-        <span className="rounded-full border border-brand/25 bg-brand-soft/60 px-3 py-1 text-xs font-semibold text-brand">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand-soft/80 px-3.5 py-1.5 text-xs font-bold text-brand">
+          <CheckCircle2 className="h-3.5 w-3.5" />
           Zero extra charge to employers
         </span>
       </div>
 
-      <svg
-        viewBox="0 0 760 150"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="mt-5 h-auto w-full"
-        role="img"
-        aria-label="Employer pays one Dealo placement fee which splits between Dealo vetting and 90-day guarantee and the Partner 15 to 35 percent share"
-      >
-        {/* Box 1: Employer */}
-        <rect x="8" y="26" width="190" height="96" rx="18" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.5" />
-        <text x="26" y="54" fill="var(--brand)" fontSize="10" fontWeight="800">STEP 1 · EMPLOYER</text>
-        <text x="26" y="77" fill="var(--foreground)" fontSize="14" fontWeight="700">1 Transparent Fee</text>
-        <text x="26" y="98" fill="var(--muted)" fontSize="11">Paid to Dealo on hire</text>
+      {/* Animated 3-Step Cards with Flowing Connectors */}
+      <div className="relative mt-7 grid gap-4 lg:grid-cols-3 lg:gap-6">
+        {/* Desktop animated flow beam behind cards */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-12 left-12 hidden h-0.5 -translate-y-1/2 overflow-hidden bg-border lg:block"
+        >
+          {!reduce ? (
+            <motion.div
+              className="h-full w-1/3 bg-gradient-to-r from-transparent via-brand to-transparent"
+              animate={{ x: ['-100%', '350%'] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: 'linear' }}
+            />
+          ) : null}
+        </div>
 
-        {/* Arrow 1 */}
-        <path d="M 206 74 L 268 74" stroke="var(--brand)" strokeWidth="2.2" />
-        <path d="M 262 68 L 270 74 L 262 80" stroke="var(--brand)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        {steps.map((item, idx) => {
+          const Icon = item.icon;
+          const isActive = activeStep === idx;
+          return (
+            <motion.div
+              key={item.step}
+              onMouseEnter={() => setActiveStep(idx)}
+              whileHover={reduce ? undefined : { y: -4 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+              className={`relative z-10 flex flex-col justify-between rounded-2xl border p-5 transition-colors duration-300 ${
+                isActive
+                  ? 'border-brand bg-gradient-to-b from-brand-soft/45 via-surface-elevated to-surface-elevated shadow-[0_16px_40px_-20px_color-mix(in_srgb,var(--brand)_45%,transparent)]'
+                  : 'border-border bg-surface/70 hover:border-brand/40'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10.5px] font-bold tracking-wider text-brand uppercase">
+                    {item.step}
+                  </span>
+                  <span
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
+                      isActive ? 'bg-brand text-on-brand shadow-sm' : 'bg-brand-soft text-brand'
+                    }`}
+                  >
+                    <Icon className="h-4.5 w-4.5" />
+                  </span>
+                </div>
 
-        {/* Box 2: Dealo */}
-        <rect x="278" y="26" width="210" height="96" rx="18" fill="var(--brand-soft)" fillOpacity="0.45" stroke="var(--brand)" strokeWidth="1.6" />
-        <text x="296" y="54" fill="var(--brand)" fontSize="10" fontWeight="800">STEP 2 · DEALO OPS</text>
-        <text x="296" y="77" fill="var(--foreground)" fontSize="14" fontWeight="700">65% – 85% Retained</text>
-        <text x="296" y="98" fill="var(--muted)" fontSize="11">ID, address vetting &amp; 90-day cover</text>
+                <h4 className="mt-4 font-display text-xl font-semibold text-foreground sm:text-2xl">
+                  {item.title}
+                </h4>
+                <p className="mt-1 text-xs font-semibold text-brand">{item.metric}</p>
+                <p className="mt-2.5 text-xs leading-5 text-muted">{item.desc}</p>
+              </div>
 
-        {/* Arrow 2 */}
-        <path d="M 496 74 L 554 74" stroke="var(--brand)" strokeWidth="2.2" />
-        <path d="M 548 68 L 556 74 L 548 80" stroke="var(--brand)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* Box 3: Partner */}
-        <rect x="564" y="26" width="188" height="96" rx="18" fill="var(--surface)" stroke="var(--brand)" strokeWidth="1.6" />
-        <text x="582" y="54" fill="var(--brand)" fontSize="10" fontWeight="800">STEP 3 · PARTNER</text>
-        <text x="582" y="77" fill="var(--foreground)" fontSize="14" fontWeight="700">15% – 35% Payout</text>
-        <text x="582" y="98" fill="var(--muted)" fontSize="11">Released after 90-day hold</text>
-      </svg>
+              <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      isActive ? 'animate-pulse bg-brand' : 'bg-border'
+                    }`}
+                  />
+                  {item.pill}
+                </span>
+                <span className="font-mono text-[10px] text-muted">0{idx + 1} / 03</span>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
+const WIZARD_STEPS = [
+  { id: 1, title: 'Identity', subtitle: 'Who you are' },
+  { id: 2, title: 'Channel', subtitle: 'Where you post' },
+  { id: 3, title: 'Verify', subtitle: 'ID & agreement' },
+] as const;
+
+const PARTNER_HERO_COPY: Record<
+  Locale,
+  { eyebrow: string; titleA: string; titleB: string; titleC: string; body: string; applyCta: string; hireCta: string }
+> = {
+  en: {
+    eyebrow: 'Dealo Partner Network & Multi-Platform Bridge',
+    titleA: 'Fair revenue share for partners.',
+    titleB: 'Faster verified hires',
+    titleC: 'for employers.',
+    body: 'Employers pay one transparent Dealo fee with full verification and 90-day replacement cover. Verified Telegram, WhatsApp, and community job partners bridge roles into Dealo ATS—turning unpaid broadcasts into tracked CVs and real payouts.',
+    applyCta: 'Apply as a Verified Partner',
+    hireCta: 'Hire Staff Through Dealo',
+  },
+  fr: {
+    eyebrow: 'Réseau Partenaires Dealo & Pont Multi-Plateforme',
+    titleA: 'Partage équitable pour les partenaires.',
+    titleB: 'Recrutements vérifiés plus rapides',
+    titleC: 'pour les employeurs.',
+    body: 'Les employeurs paient un seul tarif Dealo transparent avec vérification complète et garantie de remplacement de 90 jours. Les chaînes Telegram et WhatsApp vérifiées connectent leurs offres à Dealo ATS.',
+    applyCta: 'Devenir Partenaire Vérifié',
+    hireCta: 'Recruter avec Dealo',
+  },
+  zh: {
+    eyebrow: 'Dealo 合作伙伴网络与多平台职位桥接',
+    titleA: '合作伙伴享公平分成。',
+    titleB: '更快速的认证招聘',
+    titleC: '助力企业用人。',
+    body: '雇主只需支付一份透明的 Dealo 费用，享受完整背调与 90 天免费替补保障。认证 Telegram、WhatsApp 招聘频道将岗位接入 Dealo ATS，把免费转发转化为可追踪简历与真实收益。',
+    applyCta: '申请成为认证合作伙伴',
+    hireCta: '通过 Dealo 招聘员工',
+  },
+  ko: {
+    eyebrow: 'Dealo 파트너 네트워크 & 멀티 플랫폼 브리지',
+    titleA: '파트너에게는 공정한 수익 배분.',
+    titleB: '고용주에게는 더 빠른 검증 채용',
+    titleC: '을 제공합니다.',
+    body: '고용주는 90일 무료 교체 보장이 포함된 단일 Dealo 수수료만 지불합니다. 검증된 Telegram·WhatsApp 채용 채널은 공고를 Dealo ATS에 연결해 추적 가능한 이력서와 실제 수익을 얻습니다.',
+    applyCta: '검증 파트너 신청하기',
+    hireCta: 'Dealo로 인재 채용하기',
+  },
+};
+
+const step1Schema = z.object({
+  fullName: z.string().trim().min(2, 'Full name is required (at least 2 characters).').max(120),
+  email: z.string().trim().email('Enter a valid email address (e.g. you@channel.ng).'),
+  phone: z.string().trim().min(7, 'WhatsApp / phone number is required (at least 7 digits).').max(32),
+});
+
+const step2Schema = z.object({
+  channelName: z.string().trim().min(2, 'Channel or community name is required.').max(120),
+  channelUrl: z.string().trim().min(4, 'Channel link or @handle is required.').max(400),
+});
+
+const step3Schema = z
+  .object({
+    idType: z.enum(['NIN', 'CAC', 'DRIVERS_LICENSE', 'PASSPORT']),
+    idNumber: z.string().trim().min(4, 'Verification ID or RC number is required.').max(80),
+    agreedToTerms: z.literal(true, {
+      errorMap: () => ({ message: 'You must accept the Partner Terms & zero-fee policy to continue.' }),
+    }),
+  })
+  .superRefine((data, ctx) => {
+    const cleaned = data.idNumber.replace(/[\s-]+/g, '').toUpperCase();
+    if (data.idType === 'NIN' && !/^\d{11}$/.test(cleaned)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['idNumber'],
+        message: 'Nigerian NIN must be exactly 11 digits.',
+      });
+    }
+    if (data.idType === 'CAC' && !/^(RC|BN|IT)?\d{5,9}$/.test(cleaned)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['idNumber'],
+        message: 'CAC number should look like RC1234567 or BN1234567.',
+      });
+    }
+  });
+
+const FIELD_LABELS: Record<string, string> = {
+  fullName: 'Full name',
+  email: 'Email address',
+  phone: 'WhatsApp / Phone',
+  channelName: 'Channel / Community name',
+  channelUrl: 'Channel link or handle',
+  idNumber: 'ID / RC number',
+  agreedToTerms: 'Partner Terms agreement',
+};
+
 export function PartnersLanding() {
   const { open } = useModal();
+  const { locale } = useLocale();
+  const heroCopy = PARTNER_HERO_COPY[locale] ?? PARTNER_HERO_COPY.en;
   const { user } = useAuthSession();
+  const reduce = useReducedMotion();
   const canOpenHub = Boolean(user && (isJobPartner(user.roles) || isStaffRole(user.roles)));
 
   const [applyOpen, setApplyOpen] = useState(false);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [mounted, setMounted] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Form state
   const [fullName, setFullName] = useState('');
@@ -329,13 +560,57 @@ export function PartnersLanding() {
     };
   }, [applyOpen]);
 
+  function clearFieldError(key: string) {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }
+
+  function openWizard() {
+    setError(null);
+    setFieldErrors({});
+    setApplyOpen(true);
+  }
+
+  function validateStep(current: 1 | 2 | 3): boolean {
+    const result =
+      current === 1
+        ? step1Schema.safeParse({ fullName, email, phone })
+        : current === 2
+          ? step2Schema.safeParse({ channelName, channelUrl })
+          : step3Schema.safeParse({ idType, idNumber, agreedToTerms });
+
+    if (result.success) {
+      setFieldErrors({});
+      setError(null);
+      return true;
+    }
+
+    const nextErrors: Record<string, string> = {};
+    for (const issue of result.error.issues) {
+      const key = String(issue.path[0] ?? 'form');
+      if (!nextErrors[key]) nextErrors[key] = issue.message;
+    }
+    setFieldErrors(nextErrors);
+    const missingNames = Object.keys(nextErrors)
+      .map((k) => FIELD_LABELS[k] ?? k)
+      .join(', ');
+    setError(`Please complete the required field(s): ${missingNames}.`);
+    return false;
+  }
+
+  function nextStep() {
+    if (!validateStep(step)) return;
+    setStep((s) => (s === 1 ? 2 : 3));
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!validateStep(3)) return;
     setError(null);
-    if (!agreedToTerms) {
-      setError('Please accept the Partner Terms, zero-fee rule, and candidate ownership policy.');
-      return;
-    }
     setSubmitting(true);
     try {
       const samplePostUrls = samplePostsRaw
@@ -356,9 +631,9 @@ export function PartnersLanding() {
         samplePostUrls,
         idType,
         idNumber,
-        bankName,
-        accountNumber,
-        accountName,
+        bankName: bankName.trim() || undefined,
+        accountNumber: accountNumber.trim() || undefined,
+        accountName: accountName.trim() || undefined,
         agreedToTerms,
       });
       setSubmittedMsg(res.message);
@@ -387,18 +662,16 @@ export function PartnersLanding() {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/75 px-4 py-1.5 text-[11px] font-bold tracking-[0.14em] text-brand uppercase">
                 <Sparkles className="h-3.5 w-3.5" />
-                Dealo Partner Network &amp; Multi-Platform Bridge
+                {heroCopy.eyebrow}
               </span>
 
               <h1 className="display-title mt-5 text-[clamp(2.3rem,4.8vw,3.9rem)] leading-[1.03] text-foreground">
-                Fair revenue share for partners.{' '}
-                <span className="text-brand">Faster verified hires</span> for employers.
+                {heroCopy.titleA}{' '}
+                <span className="text-brand">{heroCopy.titleB}</span> {heroCopy.titleC}
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg">
-                Employers pay one transparent Dealo fee with full verification and 90-day replacement cover.
-                Verified Telegram, WhatsApp, and community job partners bridge roles into Dealo ATS—turning
-                unpaid broadcasts into tracked CVs and real payouts.
+                {heroCopy.body}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -408,22 +681,14 @@ export function PartnersLanding() {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setApplyOpen(true)}
-                    className="btn-primary px-6 py-3.5 text-sm"
-                  >
-                    Apply as a Verified Partner
+                  <button type="button" onClick={openWizard} className="btn-primary px-6 py-3.5 text-sm">
+                    {heroCopy.applyCta}
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => open('hire')}
-                  className="btn-secondary px-6 py-3.5 text-sm"
-                >
+                <button type="button" onClick={() => open('hire')} className="btn-secondary px-6 py-3.5 text-sm">
                   <BriefcaseBusiness className="h-4 w-4 text-brand" />
-                  Hire Staff Through Dealo
+                  {heroCopy.hireCta}
                 </button>
               </div>
             </div>
@@ -452,9 +717,9 @@ export function PartnersLanding() {
         </div>
       </section>
 
-      {/* Dual Value Section: Employers vs Partners + Money-Flow Illustration */}
+      {/* Dual Value Section: Animated Money Flow + Ultra-Premium Employer & Partner Cards */}
       <section className="border-t border-border/80 py-18 sm:py-24">
-        <div className="container-page space-y-10">
+        <div className="container-page space-y-12">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold tracking-[0.14em] text-brand uppercase">Built for both sides</p>
             <h2 className="display-title mt-3 text-3xl text-foreground sm:text-4xl">
@@ -465,55 +730,117 @@ export function PartnersLanding() {
           <FairSplitDiagram />
 
           <div className="grid gap-6 lg:grid-cols-2">
-            {/* Employers Card */}
-            <div className="rounded-3xl border border-border bg-surface-elevated p-6 shadow-sm sm:p-8">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-                <Building2 className="h-5 w-5" />
+            {/* Premium Employers Card */}
+            <motion.div
+              whileHover={reduce ? undefined : { y: -4 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+              className="group relative overflow-hidden rounded-3xl border border-border bg-surface-elevated p-6 shadow-sm transition-shadow hover:border-brand/40 hover:shadow-xl sm:p-8"
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand/60 via-accent to-brand/40"
+              />
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-brand/20 bg-brand-soft text-brand shadow-xs">
+                  <Building2 className="h-5.5 w-5.5" />
+                </div>
+                <span className="rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-bold text-foreground">
+                  1 Fee · 90-Day Guarantee
+                </span>
               </div>
-              <h3 className="mt-4 font-display text-2xl text-foreground">For Employers</h3>
+
+              <h3 className="mt-5 font-display text-2xl text-foreground sm:text-[1.7rem]">For Employers</h3>
               <p className="mt-2 text-sm leading-6 text-muted">
                 Reach vetted candidates across Nigeria’s most active Telegram, WhatsApp, and specialist
                 hiring communities without paying multiple agencies or drowning in unscreened DMs.
               </p>
-              <ul className="mt-6 space-y-3 text-sm text-foreground">
-                {[
-                  'One single Dealo fee — partner share comes out of Dealo’s margin, never added on top.',
-                  'Every candidate still goes through Dealo’s ID, address, background & reference checks.',
-                  'Full 90-day free replacement guarantee remains 100% intact.',
-                  'Your company identity stays protected during confidential searches.',
-                ].map((point) => (
-                  <li key={point} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
 
-            {/* Partners Card */}
-            <div className="rounded-3xl border border-brand/30 bg-gradient-to-br from-brand-soft/40 via-surface-elevated to-surface-elevated p-6 shadow-sm sm:p-8">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-on-brand">
-                <Users className="h-5 w-5" />
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {EMPLOYER_BENEFITS.map((b) => {
+                  const Icon = b.icon;
+                  return (
+                    <div
+                      key={b.title}
+                      className="rounded-2xl border border-border/80 bg-surface/65 p-3.5 transition hover:border-brand/35 hover:bg-surface"
+                    >
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft/80 text-brand">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <p className="mt-2.5 text-xs font-bold text-foreground">{b.title}</p>
+                      <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{b.desc}</p>
+                    </div>
+                  );
+                })}
               </div>
-              <h3 className="mt-4 font-display text-2xl text-foreground">For Job Partners &amp; Channels</h3>
+
+              <div className="mt-6 flex items-center justify-between border-t border-border/70 pt-4">
+                <span className="text-xs font-medium text-muted">Shortlist often within 48 hours</span>
+                <button
+                  type="button"
+                  onClick={() => open('hire')}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
+                >
+                  Request talent <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Premium Partners Card */}
+            <motion.div
+              whileHover={reduce ? undefined : { y: -4 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+              className="group relative overflow-hidden rounded-3xl border border-brand/35 bg-gradient-to-br from-brand-soft/40 via-surface-elevated to-surface-elevated p-6 shadow-md transition-shadow hover:border-brand/60 hover:shadow-xl sm:p-8"
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-accent to-brand"
+              />
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-on-brand shadow-sm">
+                  <Users className="h-5.5 w-5.5" />
+                </div>
+                <span className="rounded-full bg-brand px-3 py-1 text-[11px] font-bold text-on-brand">
+                  15%–35% Revenue Share
+                </span>
+              </div>
+
+              <h3 className="mt-5 font-display text-2xl text-foreground sm:text-[1.7rem]">
+                For Job Partners &amp; Channels
+              </h3>
               <p className="mt-2 text-sm leading-6 text-muted">
                 Keep your Telegram or WhatsApp community—just bridge your posts into Dealo. Every
                 application lands in your dedicated Partner Hub with CVs attached and clear payout tracking.
               </p>
-              <ul className="mt-6 space-y-3 text-sm text-foreground">
-                {[
-                  'Bridge Telegram, WhatsApp, X, LinkedIn, or any custom webhook in minutes.',
-                  'Zero DM chaos: applicants apply with 1-tap Dealo CVs & Job Agent matching.',
-                  'Dedicated Partner Hub with CVs, coarse hiring statuses, and live payout ledger.',
-                  'Earn 15%–35% of Dealo’s placement fee on every confirmed hire you source.',
-                ].map((point) => (
-                  <li key={point} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {PARTNER_BENEFITS.map((b) => {
+                  const Icon = b.icon;
+                  return (
+                    <div
+                      key={b.title}
+                      className="rounded-2xl border border-brand/20 bg-surface-elevated/90 p-3.5 shadow-2xs transition hover:border-brand/45"
+                    >
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <p className="mt-2.5 text-xs font-bold text-foreground">{b.title}</p>
+                      <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{b.desc}</p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-6 flex items-center justify-between border-t border-brand/15 pt-4">
+                <span className="text-xs font-medium text-muted">24–48h verification review</span>
+                <button
+                  type="button"
+                  onClick={openWizard}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
+                >
+                  Apply in 2 minutes <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -538,7 +865,7 @@ export function PartnersLanding() {
               return (
                 <div
                   key={p.id}
-                  className="group rounded-2xl border border-border bg-surface-elevated p-5 transition hover:border-brand/40 hover:shadow-md"
+                  className="group rounded-2xl border border-border bg-surface-elevated p-5 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
                 >
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand transition group-hover:scale-105">
                     <Icon className="h-5 w-5" />
@@ -647,15 +974,11 @@ export function PartnersLanding() {
                 Ready to bridge your Telegram or WhatsApp job channel?
               </h3>
               <p className="mt-1.5 max-w-xl text-sm text-muted">
-                Complete our 2-minute verification application. Once approved, your dedicated Partner Hub
-                unlocks automatically with live webhook URLs.
+                Complete our quick 3-step verification. Once approved, your dedicated Partner Hub unlocks
+                automatically with live webhook URLs.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setApplyOpen(true)}
-              className="btn-primary shrink-0 px-7 py-3.5 text-sm"
-            >
+            <button type="button" onClick={openWizard} className="btn-primary shrink-0 px-7 py-3.5 text-sm">
               Start 2-Minute Verification
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -663,7 +986,7 @@ export function PartnersLanding() {
         </div>
       </section>
 
-      {/* Partner Trust Gate Verification Modal */}
+      {/* Multi-Step Partner Trust Gate Verification Modal */}
       {mounted
         ? createPortal(
             <AnimatePresence>
@@ -687,22 +1010,66 @@ export function PartnersLanding() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 12, scale: 0.97 }}
                     transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex max-h-[min(92dvh,56rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-border bg-surface-elevated shadow-2xl"
+                    className="flex max-h-[min(92dvh,50rem)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-border bg-surface-elevated shadow-2xl"
                   >
                     {/* Modal Header */}
-                    <div className="flex items-start justify-between gap-4 border-b border-border bg-surface/60 px-5 py-4 sm:px-7 sm:py-5">
-                      <div>
-                        <p className="text-[11px] font-bold tracking-[0.14em] text-brand uppercase">
-                          Partner Trust Gate · 2-Minute Verification
-                        </p>
-                        <h2 className="display-title mt-1 text-xl text-foreground sm:text-2xl">
-                          Apply to become a verified Dealo Job Partner
-                        </h2>
-                        <p className="mt-1 text-xs text-muted">
-                          Every partner is vetted within 24–48 hours before connecting a Telegram, WhatsApp, or webhook bridge.
-                        </p>
+                    <div className="border-b border-border bg-surface/70 px-5 py-4 sm:px-7 sm:py-5">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="text-[11px] font-bold tracking-[0.14em] text-brand uppercase">
+                            Partner Trust Gate · Step {step} of 3
+                          </p>
+                          <h2 className="display-title mt-1 text-xl text-foreground sm:text-2xl">
+                            Apply as a verified Dealo Job Partner
+                          </h2>
+                        </div>
+                        <ModalCloseButton onClose={() => setApplyOpen(false)} />
                       </div>
-                      <ModalCloseButton onClose={() => setApplyOpen(false)} />
+
+                      {/* Step Progress Stepper */}
+                      {!submittedMsg ? (
+                        <div className="mt-4 grid grid-cols-3 gap-2">
+                          {WIZARD_STEPS.map((s) => {
+                            const done = step > s.id;
+                            const active = step === s.id;
+                            return (
+                              <button
+                                key={s.id}
+                                type="button"
+                                onClick={() => {
+                                  if (s.id < step) {
+                                    setError(null);
+                                    setStep(s.id);
+                                  }
+                                }}
+                                className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
+                                  active
+                                    ? 'border-brand bg-brand-soft/60 text-foreground'
+                                    : done
+                                      ? 'border-brand/30 bg-surface-elevated text-foreground hover:border-brand/50'
+                                      : 'border-border bg-surface-elevated/60 text-muted'
+                                }`}
+                              >
+                                <span
+                                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                                    active || done
+                                      ? 'bg-brand text-on-brand'
+                                      : 'border border-border bg-surface text-muted'
+                                  }`}
+                                >
+                                  {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : s.id}
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block truncate text-xs font-bold">{s.title}</span>
+                                  <span className="hidden truncate text-[10px] text-muted sm:block">
+                                    {s.subtitle}
+                                  </span>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : null}
                     </div>
 
                     {/* Modal Scrollable Body */}
@@ -726,206 +1093,319 @@ export function PartnersLanding() {
                           </div>
                         </div>
                       ) : (
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                          {/* 1. Identity & Contact */}
-                          <div>
-                            <h3 className="text-xs font-bold tracking-wider text-muted uppercase">
-                              1. Your identity &amp; contact
-                            </h3>
-                            <div className="mt-3 grid gap-3.5 sm:grid-cols-2">
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">Full name *</label>
-                                <input
-                                  required
-                                  value={fullName}
-                                  onChange={(e) => setFullName(e.target.value)}
-                                  placeholder="Chinedu Okafor"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">Business / Brand name</label>
-                                <input
-                                  value={businessName}
-                                  onChange={(e) => setBusinessName(e.target.value)}
-                                  placeholder="Lagos Career Hub Ltd (optional)"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">Email address *</label>
-                                <input
-                                  type="email"
-                                  required
-                                  value={email}
-                                  onChange={(e) => setEmail(e.target.value)}
-                                  placeholder="you@channel.ng"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">WhatsApp / Phone *</label>
-                                <input
-                                  required
-                                  value={phone}
-                                  onChange={(e) => setPhone(e.target.value)}
-                                  placeholder="+234 803 000 0000"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                            </div>
-                          </div>
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                          <AnimatePresence mode="wait">
+                            {step === 1 ? (
+                              <motion.div
+                                key="step-1"
+                                initial={{ opacity: 0, x: 16 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -16 }}
+                                transition={{ duration: 0.2 }}
+                                className="space-y-4"
+                              >
+                                <p className="text-xs text-muted">
+                                  Tell us who runs the channel. Fields marked <span className="font-semibold text-foreground">*</span> are required.
+                                </p>
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                  <div>
+                                    <label className="text-xs font-semibold text-foreground">Full name *</label>
+                                    <input
+                                      value={fullName}
+                                      onChange={(e) => {
+                                        setFullName(e.target.value);
+                                        clearFieldError('fullName');
+                                      }}
+                                      placeholder="Ibrahim Openiyi"
+                                      aria-invalid={Boolean(fieldErrors.fullName)}
+                                      className={`mt-1.5 w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition ${
+                                        fieldErrors.fullName
+                                          ? 'border-danger ring-2 ring-danger/20'
+                                          : 'border-border focus:border-brand'
+                                      }`}
+                                    />
+                                    {fieldErrors.fullName ? (
+                                      <p className="mt-1 text-[11px] font-medium text-danger">{fieldErrors.fullName}</p>
+                                    ) : null}
+                                  </div>
+                                  <div>
+                                    <label className="flex items-center justify-between text-xs font-semibold text-foreground">
+                                      <span>Business / Brand name</span>
+                                      <span className="text-[10px] font-normal text-muted">Optional</span>
+                                    </label>
+                                    <input
+                                      value={businessName}
+                                      onChange={(e) => setBusinessName(e.target.value)}
+                                      placeholder="e.g. Lagos Career Hub Ltd"
+                                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="text-xs font-semibold text-foreground">Email address *</label>
+                                    <input
+                                      type="email"
+                                      value={email}
+                                      onChange={(e) => {
+                                        setEmail(e.target.value);
+                                        clearFieldError('email');
+                                      }}
+                                      placeholder="you@channel.ng"
+                                      aria-invalid={Boolean(fieldErrors.email)}
+                                      className={`mt-1.5 w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition ${
+                                        fieldErrors.email
+                                          ? 'border-danger ring-2 ring-danger/20'
+                                          : 'border-border focus:border-brand'
+                                      }`}
+                                    />
+                                    {fieldErrors.email ? (
+                                      <p className="mt-1 text-[11px] font-medium text-danger">{fieldErrors.email}</p>
+                                    ) : null}
+                                  </div>
+                                  <div>
+                                    <label className="text-xs font-semibold text-foreground">WhatsApp / Phone *</label>
+                                    <input
+                                      value={phone}
+                                      onChange={(e) => {
+                                        setPhone(e.target.value);
+                                        clearFieldError('phone');
+                                      }}
+                                      placeholder="+234 803 000 0000"
+                                      aria-invalid={Boolean(fieldErrors.phone)}
+                                      className={`mt-1.5 w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition ${
+                                        fieldErrors.phone
+                                          ? 'border-danger ring-2 ring-danger/20'
+                                          : 'border-border focus:border-brand'
+                                      }`}
+                                    />
+                                    {fieldErrors.phone ? (
+                                      <p className="mt-1 text-[11px] font-medium text-danger">{fieldErrors.phone}</p>
+                                    ) : null}
+                                  </div>
+                                </div>
+                              </motion.div>
+                            ) : null}
 
-                          {/* 2. Channel Details */}
-                          <div className="border-t border-border pt-5">
-                            <h3 className="text-xs font-bold tracking-wider text-muted uppercase">
-                              2. Channel or community to bridge
-                            </h3>
-                            <div className="mt-3 grid gap-3.5 sm:grid-cols-2">
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">Primary platform *</label>
-                                <select
-                                  value={platform}
-                                  onChange={(e) => setPlatform(e.target.value as ChannelBridgePlatform)}
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
+                            {step === 2 ? (
+                              <motion.div
+                                key="step-2"
+                                initial={{ opacity: 0, x: 16 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -16 }}
+                                transition={{ duration: 0.2 }}
+                                className="space-y-4"
+                              >
+                                <p className="text-xs text-muted">
+                                  Share the primary Telegram, WhatsApp, or social channel you want to bridge into Dealo.
+                                </p>
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                  <div>
+                                    <label className="text-xs font-semibold text-foreground">Primary platform *</label>
+                                    <select
+                                      value={platform}
+                                      onChange={(e) => setPlatform(e.target.value as ChannelBridgePlatform)}
+                                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
+                                    >
+                                      <option value="TELEGRAM">Telegram Channel / Group</option>
+                                      <option value="WHATSAPP">WhatsApp Channel / Group / Broadcast</option>
+                                      <option value="X_TWITTER">X (Twitter) Hiring Page</option>
+                                      <option value="LINKEDIN">LinkedIn Page / Newsletter</option>
+                                      <option value="FACEBOOK">Facebook Group / Page</option>
+                                      <option value="WEB_LINK">Job Blog / Website</option>
+                                      <option value="CUSTOM_WEBHOOK">Custom Bot / Webhook</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="text-xs font-semibold text-foreground">Channel / Community name *</label>
+                                    <input
+                                      value={channelName}
+                                      onChange={(e) => {
+                                        setChannelName(e.target.value);
+                                        clearFieldError('channelName');
+                                      }}
+                                      placeholder="e.g. Lagos Job Masters"
+                                      aria-invalid={Boolean(fieldErrors.channelName)}
+                                      className={`mt-1.5 w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition ${
+                                        fieldErrors.channelName
+                                          ? 'border-danger ring-2 ring-danger/20'
+                                          : 'border-border focus:border-brand'
+                                      }`}
+                                    />
+                                    {fieldErrors.channelName ? (
+                                      <p className="mt-1 text-[11px] font-medium text-danger">{fieldErrors.channelName}</p>
+                                    ) : null}
+                                  </div>
+                                  <div>
+                                    <label className="text-xs font-semibold text-foreground">Channel link or handle *</label>
+                                    <input
+                                      value={channelUrl}
+                                      onChange={(e) => {
+                                        setChannelUrl(e.target.value);
+                                        clearFieldError('channelUrl');
+                                      }}
+                                      placeholder="https://t.me/yourchannel or WhatsApp link"
+                                      aria-invalid={Boolean(fieldErrors.channelUrl)}
+                                      className={`mt-1.5 w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition ${
+                                        fieldErrors.channelUrl
+                                          ? 'border-danger ring-2 ring-danger/20'
+                                          : 'border-border focus:border-brand'
+                                      }`}
+                                    />
+                                    {fieldErrors.channelUrl ? (
+                                      <p className="mt-1 text-[11px] font-medium text-danger">{fieldErrors.channelUrl}</p>
+                                    ) : null}
+                                  </div>
+                                  <div>
+                                    <label className="flex items-center justify-between text-xs font-semibold text-foreground">
+                                      <span>Estimated audience size</span>
+                                      <span className="text-[10px] font-normal text-muted">Optional</span>
+                                    </label>
+                                    <input
+                                      value={audienceSize}
+                                      onChange={(e) => setAudienceSize(e.target.value)}
+                                      placeholder="e.g. 5,000 members"
+                                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
+                                    />
+                                  </div>
+                                </div>
+                                <div>
+                                  <label className="flex items-center justify-between text-xs font-semibold text-foreground">
+                                    <span>Links to recent job posts (up to 10, one per line)</span>
+                                    <span className="text-[10px] font-normal text-muted">Optional</span>
+                                  </label>
+                                  <textarea
+                                    rows={3}
+                                    value={samplePostsRaw}
+                                    onChange={(e) => setSamplePostsRaw(e.target.value)}
+                                    placeholder="https://t.me/yourchannel/1042&#10;https://t.me/yourchannel/1045"
+                                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
+                                  />
+                                </div>
+                              </motion.div>
+                            ) : null}
+
+                            {step === 3 ? (
+                              <motion.div
+                                key="step-3"
+                                initial={{ opacity: 0, x: 16 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -16 }}
+                                transition={{ duration: 0.2 }}
+                                className="space-y-4"
+                              >
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                  <div>
+                                    <label className="text-xs font-semibold text-foreground">ID / Registration type *</label>
+                                    <select
+                                      value={idType}
+                                      onChange={(e) =>
+                                        setIdType(e.target.value as 'NIN' | 'CAC' | 'DRIVERS_LICENSE' | 'PASSPORT')
+                                      }
+                                      className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
+                                    >
+                                      <option value="NIN">NIN (National Identification Number)</option>
+                                      <option value="CAC">CAC Business Registration</option>
+                                      <option value="DRIVERS_LICENSE">Driver’s License</option>
+                                      <option value="PASSPORT">International Passport</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="text-xs font-semibold text-foreground">ID / RC number *</label>
+                                    <input
+                                      value={idNumber}
+                                      onChange={(e) => {
+                                        setIdNumber(e.target.value);
+                                        clearFieldError('idNumber');
+                                      }}
+                                      placeholder={idType === 'NIN' ? '11-digit NIN number' : 'Enter RC or ID number'}
+                                      aria-invalid={Boolean(fieldErrors.idNumber)}
+                                      className={`mt-1.5 w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition ${
+                                        fieldErrors.idNumber
+                                          ? 'border-danger ring-2 ring-danger/20'
+                                          : 'border-border focus:border-brand'
+                                      }`}
+                                    />
+                                    {fieldErrors.idNumber ? (
+                                      <p className="mt-1 text-[11px] font-medium text-danger">{fieldErrors.idNumber}</p>
+                                    ) : null}
+                                  </div>
+                                </div>
+
+                                <CacRegistrationCallout context="partner" compact />
+
+                                {/* Optional Bank Details */}
+                                <div className="rounded-2xl border border-border bg-surface/50 p-4">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <p className="text-xs font-bold text-foreground">Payout bank details</p>
+                                    <span className="rounded-full bg-surface-elevated px-2.5 py-0.5 text-[10px] font-semibold text-muted">
+                                      Optional now · Add before first payout
+                                    </span>
+                                  </div>
+                                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                    <input
+                                      value={bankName}
+                                      onChange={(e) => setBankName(e.target.value)}
+                                      placeholder="Bank name (e.g. GTBank, Kuda)"
+                                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
+                                    />
+                                    <input
+                                      value={accountNumber}
+                                      onChange={(e) => setAccountNumber(e.target.value)}
+                                      placeholder="Account number (10 digits)"
+                                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
+                                    />
+                                    <input
+                                      value={accountName}
+                                      onChange={(e) => setAccountName(e.target.value)}
+                                      placeholder="Exact bank account name"
+                                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand sm:col-span-2"
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* Agreement — opens Terms & Privacy in new tab */}
+                                <label
+                                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-xs leading-5 text-muted transition ${
+                                    fieldErrors.agreedToTerms
+                                      ? 'border-danger bg-danger/5 ring-2 ring-danger/20'
+                                      : 'border-border bg-surface/60'
+                                  }`}
                                 >
-                                  <option value="TELEGRAM">Telegram Channel / Group</option>
-                                  <option value="WHATSAPP">WhatsApp Channel / Group / Broadcast</option>
-                                  <option value="X_TWITTER">X (Twitter) Hiring Page</option>
-                                  <option value="LINKEDIN">LinkedIn Page / Newsletter</option>
-                                  <option value="FACEBOOK">Facebook Group / Page</option>
-                                  <option value="WEB_LINK">Job Blog / Website</option>
-                                  <option value="CUSTOM_WEBHOOK">Custom Bot / Webhook</option>
-                                </select>
-                              </div>
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">Channel / Community name *</label>
-                                <input
-                                  required
-                                  value={channelName}
-                                  onChange={(e) => setChannelName(e.target.value)}
-                                  placeholder="e.g. Lagos Verified Jobs"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">Channel link or handle *</label>
-                                <input
-                                  required
-                                  value={channelUrl}
-                                  onChange={(e) => setChannelUrl(e.target.value)}
-                                  placeholder="https://t.me/yourchannel or WhatsApp link"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">Estimated audience size</label>
-                                <input
-                                  value={audienceSize}
-                                  onChange={(e) => setAudienceSize(e.target.value)}
-                                  placeholder="e.g. 12,000 members"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                            </div>
-                            <div className="mt-3.5">
-                              <label className="text-xs font-semibold text-foreground">
-                                Links to recent job posts (up to 10, one per line)
-                              </label>
-                              <textarea
-                                rows={3}
-                                value={samplePostsRaw}
-                                onChange={(e) => setSamplePostsRaw(e.target.value)}
-                                placeholder="https://t.me/yourchannel/1042&#10;https://t.me/yourchannel/1045"
-                                className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                              />
-                            </div>
-                          </div>
-
-                          {/* 3. KYC & Payout */}
-                          <div className="border-t border-border pt-5">
-                            <h3 className="text-xs font-bold tracking-wider text-muted uppercase">
-                              3. Verification ID &amp; payout bank details
-                            </h3>
-                            <div className="mt-3 grid gap-3.5 sm:grid-cols-2">
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">ID / Registration type *</label>
-                                <select
-                                  value={idType}
-                                  onChange={(e) =>
-                                    setIdType(e.target.value as 'NIN' | 'CAC' | 'DRIVERS_LICENSE' | 'PASSPORT')
-                                  }
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                >
-                                  <option value="NIN">NIN (National Identification Number)</option>
-                                  <option value="CAC">CAC Business Registration</option>
-                                  <option value="DRIVERS_LICENSE">Driver’s License</option>
-                                  <option value="PASSPORT">International Passport</option>
-                                </select>
-                              </div>
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">ID / RC number *</label>
-                                <input
-                                  required
-                                  value={idNumber}
-                                  onChange={(e) => setIdNumber(e.target.value)}
-                                  placeholder="Enter NIN or RC number"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">Bank name *</label>
-                                <input
-                                  required
-                                  value={bankName}
-                                  onChange={(e) => setBankName(e.target.value)}
-                                  placeholder="e.g. GTBank, Access Bank, Kuda"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                              <div>
-                                <label className="text-xs font-semibold text-foreground">Account number *</label>
-                                <input
-                                  required
-                                  value={accountNumber}
-                                  onChange={(e) => setAccountNumber(e.target.value)}
-                                  placeholder="0123456789"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                              <div className="sm:col-span-2">
-                                <label className="text-xs font-semibold text-foreground">Account name *</label>
-                                <input
-                                  required
-                                  value={accountName}
-                                  onChange={(e) => setAccountName(e.target.value)}
-                                  placeholder="Exact bank account name"
-                                  className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-brand"
-                                />
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Agreement */}
-                          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-surface/60 p-4 text-xs leading-5 text-muted">
-                            <input
-                              type="checkbox"
-                              checked={agreedToTerms}
-                              onChange={(e) => setAgreedToTerms(e.target.checked)}
-                              className="mt-1 h-4 w-4 accent-brand"
-                            />
-                            <span>
-                              I confirm that my channel never charges job seekers fees, and I agree to Dealo’s{' '}
-                              <Link href="/terms" className="font-semibold text-brand underline">
-                                Terms of Service (Section 7A)
-                              </Link>{' '}
-                              and{' '}
-                              <Link href="/privacy" className="font-semibold text-brand underline">
-                                Privacy Policy
-                              </Link>
-                              , including candidate attribution, 90-day replacement hold, and non-circumvention rules.
-                            </span>
-                          </label>
+                                  <input
+                                    type="checkbox"
+                                    checked={agreedToTerms}
+                                    onChange={(e) => {
+                                      setAgreedToTerms(e.target.checked);
+                                      clearFieldError('agreedToTerms');
+                                    }}
+                                    className="mt-1 h-4 w-4 accent-brand"
+                                  />
+                                  <span>
+                                    I confirm that my channel never charges job seekers fees, and I agree to Dealo’s{' '}
+                                    <a
+                                      href="/terms#partner-network"
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-0.5 font-semibold text-brand underline"
+                                    >
+                                      Terms of Service (Section 7A)
+                                      <ExternalLink className="h-3 w-3" />
+                                    </a>{' '}
+                                    and{' '}
+                                    <a
+                                      href="/privacy#partner-bridges"
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-0.5 font-semibold text-brand underline"
+                                    >
+                                      Privacy Policy
+                                      <ExternalLink className="h-3 w-3" />
+                                    </a>
+                                    , including candidate attribution, 90-day replacement hold, and non-circumvention rules.
+                                  </span>
+                                </label>
+                              </motion.div>
+                            ) : null}
+                          </AnimatePresence>
 
                           {error ? (
                             <p className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
@@ -933,28 +1413,55 @@ export function PartnersLanding() {
                             </p>
                           ) : null}
 
+                          {/* Wizard Footer Controls */}
                           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                            <p className="flex items-center gap-1.5 text-xs text-muted">
-                              <Wallet className="h-4 w-4 text-brand" />
-                              Monthly Paystack / bank payouts after 90-day hold
-                            </p>
-                            <button
-                              type="submit"
-                              disabled={submitting}
-                              className="btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm disabled:opacity-60"
-                            >
-                              {submitting ? (
-                                <>
-                                  <LoaderCircle className="h-4 w-4 animate-spin" />
-                                  Submitting…
-                                </>
-                              ) : (
-                                <>
-                                  Submit partner application
-                                  <ArrowRight className="h-4 w-4" />
-                                </>
-                              )}
-                            </button>
+                            {step > 1 ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setError(null);
+                                  setStep((s) => (s === 3 ? 2 : 1));
+                                }}
+                                className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs"
+                              >
+                                <ArrowLeft className="h-3.5 w-3.5" />
+                                Back
+                              </button>
+                            ) : (
+                              <p className="flex items-center gap-1.5 text-xs text-muted">
+                                <Wallet className="h-4 w-4 text-brand" />
+                                24–48h verification review
+                              </p>
+                            )}
+
+                            {step < 3 ? (
+                              <button
+                                type="button"
+                                onClick={nextStep}
+                                className="btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm"
+                              >
+                                Continue
+                                <ArrowRight className="h-4 w-4" />
+                              </button>
+                            ) : (
+                              <button
+                                type="submit"
+                                disabled={submitting}
+                                className="btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm disabled:opacity-60"
+                              >
+                                {submitting ? (
+                                  <>
+                                    <LoaderCircle className="h-4 w-4 animate-spin" />
+                                    Submitting…
+                                  </>
+                                ) : (
+                                  <>
+                                    Submit partner application
+                                    <ArrowRight className="h-4 w-4" />
+                                  </>
+                                )}
+                              </button>
+                            )}
                           </div>
                         </form>
                       )}

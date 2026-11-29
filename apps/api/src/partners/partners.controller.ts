@@ -39,9 +39,9 @@ const applySchema = z.object({
   samplePostUrls: z.array(z.string().max(400)).max(10).default([]),
   idType: z.enum(['NIN', 'CAC', 'DRIVERS_LICENSE', 'PASSPORT']).default('NIN'),
   idNumber: z.string().min(4).max(80),
-  bankName: z.string().min(2).max(100),
-  accountNumber: z.string().min(8).max(20),
-  accountName: z.string().min(2).max(120),
+  bankName: z.string().max(100).optional(),
+  accountNumber: z.string().max(20).optional(),
+  accountName: z.string().max(120).optional(),
   agreedToTerms: z.boolean(),
 });
 
@@ -145,6 +145,13 @@ export class PartnersController {
     @Body(new ZodValidationPipe(reviewAppSchema)) dto: z.infer<typeof reviewAppSchema>,
   ) {
     return this.partners.reviewApplication(user, id, dto);
+  }
+
+  /** Staff: trigger pay-per-lookup NIN / CAC verification for one specific partner application. */
+  @Post('applications/:id/verify-kyc')
+  @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.RECRUITER, UserRole.OPERATIONS)
+  verifyApplicationKyc(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.partners.verifyApplicationKyc(user, id);
   }
 
   /** Connect a Telegram, WhatsApp, X, LinkedIn, Facebook, or Custom channel bridge. */

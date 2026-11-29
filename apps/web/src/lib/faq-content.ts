@@ -77,9 +77,9 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         q: 'What is the difference between “direct hire” and “managed staffing”?',
         a: [
-          'Direct hire: we find and verify the person; they join your company payroll. Processing fee: ₦70,000 per role.',
-          'Managed staffing: we find and verify people, then Dealo manages contracts, pay admin, and cover. Processing fee: ₦50,000 per placement.',
-          'Monthly staffing rates and large crews are quoted after the brief. Managed staffing works well for site crews and ongoing cover.',
+          'Direct hire: we find and verify the person; they join your company payroll. Annual company verification & onboarding pass: ₦100,000/year (valid 12 months across roles).',
+          'Managed staffing: we find and verify people, then Dealo manages contracts, payroll, PAYE, pensions, and cover. Annual company verification & EOR onboarding pass: ₦70,000/year (valid 12 months across unlimited managed staff).',
+          'Placement fees, monthly staffing rates, and large crews are confirmed in writing after the brief. You can read both full PDF contracts before paying a kobo.',
         ],
         link: { label: 'Compare services', href: '/services' },
       },
@@ -350,9 +350,9 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         q: 'How much does hiring cost?',
         a: [
-          'Processing fees (manual verification): ₦70,000 per direct-hire role, ₦50,000 per managed-staffing placement.',
-          'Monthly managed rates, crew size, and ongoing cover are quoted after we understand the job.',
-          'You see the processing fee before you start. No hidden verification charges.',
+          'Annual Company Verification & Onboarding Pass (valid 12 months across all roles): ₦70,000/year for Managed Staffing (Full EOR) and ₦100,000/year for Direct Recruitment.',
+          'Every naira covers CAC & corporate verification, premises confirmation, 6-point candidate vetting infrastructure, and EOR/ATS setup — itemized openly inside our readable PDF contracts.',
+          'Placement fees, monthly managed rates, and daily contract cover are confirmed in writing after we review your brief. Zero hidden fees.',
         ],
         link: { label: 'Request talent', href: '/hire' },
       },

@@ -12,6 +12,8 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Briefcase,
+  ChevronLeft,
+  ChevronRight,
   Globe2,
   Loader2,
   Search,
@@ -32,6 +34,59 @@ import { cn } from '@/lib/utils';
 import { ApplyModal } from './apply-modal';
 import { JobCard, JobCardSkeleton } from './job-card';
 import { JobDetail } from './job-detail';
+
+const TRACK_SLIDER_IMAGES: Record<JobTrackId, Array<{ src: string; alt: string }>> = {
+  internship: [
+    { src: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=80', alt: 'Interns collaborating in a bright office' },
+    { src: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1400&q=80', alt: 'Young team reviewing project notes together' },
+    { src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1400&q=80', alt: 'Mentorship and early-career training session' },
+  ],
+  'graduate-trainee': [
+    { src: 'https://res.cloudinary.com/dyaetoldv/image/upload/f_auto,q_auto,w_1400/v1794675588/Professionals_standing_together___ea17387a_2K_mhujvl.jpg', alt: 'Graduate trainees standing together' },
+    { src: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=80', alt: 'Graduate cohort strategy workshop' },
+    { src: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1400&q=80', alt: 'Management trainees collaborating at work' },
+  ],
+  'software-engineering': [
+    { src: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1400&q=80', alt: 'Developer writing code on laptop' },
+    { src: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=80', alt: 'Software engineering workstation' },
+    { src: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1400&q=80', alt: 'Product and engineering architecture planning' },
+  ],
+  law: [
+    { src: 'https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=1400&q=80', alt: 'Law library and legal volumes' },
+    { src: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1400&q=80', alt: 'Gavel and legal chambers desk' },
+    { src: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1400&q=80', alt: 'Corporate counsel reviewing contracts' },
+  ],
+  'civil-engineering': [
+    { src: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=80', alt: 'Construction site with crane and engineers' },
+    { src: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1400&q=80', alt: 'Architectural blueprints and structural engineering' },
+    { src: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1400&q=80', alt: 'Civil infrastructure and site engineering' },
+  ],
+  accounting: [
+    { src: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1400&q=80', alt: 'Financial reports and accounting desk' },
+    { src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=80', alt: 'Financial analytics and audit dashboard' },
+    { src: 'https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=1400&q=80', alt: 'Corporate finance and treasury review' },
+  ],
+  nursing: [
+    { src: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1400&q=80', alt: 'Clinical healthcare professional' },
+    { src: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=80', alt: 'Medical team reviewing patient care records' },
+    { src: 'https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1400&q=80', alt: 'Hospital nursing and clinical operations' },
+  ],
+  admin: [
+    { src: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1400&q=80', alt: 'Modern executive office workspace' },
+    { src: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1400&q=80', alt: 'Corporate conference room and office operations' },
+    { src: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1400&q=80', alt: 'Organised front-desk and administrative hub' },
+  ],
+  'customer-service': [
+    { src: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=80', alt: 'Customer support specialist at workstation' },
+    { src: 'https://images.unsplash.com/photo-1556745757-8d76bdb6984b?auto=format&fit=crop&w=1400&q=80', alt: 'Client success and service interaction' },
+    { src: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1400&q=80', alt: 'Client onboarding and relationship team' },
+  ],
+  'skilled-trades': [
+    { src: 'https://res.cloudinary.com/dyaetoldv/image/upload/f_auto,q_auto,w_1400/v1794675588/Trade_and_office_workers_standing_2447b7b9_2K_a5nud0.jpg', alt: 'Skilled trades and technical workers' },
+    { src: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80', alt: 'Electrical and technical engineering workshop' },
+    { src: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1400&q=80', alt: 'Welding and industrial site craftsmanship' },
+  ],
+};
 
 export function TrackJobsModal({
   trackId,
@@ -67,14 +122,16 @@ export function TrackJobsModal({
   const [detailLoading, setDetailLoading] = useState(false);
   const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [applyOpen, setApplyOpen] = useState(false);
+  const [slideIdx, setSlideIdx] = useState(0);
 
   const track = trackId ? JOB_TRACKS.find((t) => t.id === trackId) ?? null : null;
+  const slides = track ? TRACK_SLIDER_IMAGES[track.id] ?? [{ src: track.coverImage, alt: track.coverAlt }] : [];
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Reset filters when switching tracks
+  // Reset filters & slider when switching tracks
   useEffect(() => {
     if (!trackId) return;
     setQ('');
@@ -84,7 +141,17 @@ export function TrackJobsModal({
     setSelectedId(null);
     setDetail(null);
     setMobileShowDetail(false);
+    setSlideIdx(0);
   }, [trackId]);
+
+  // Auto-advance profession hero image slider
+  useEffect(() => {
+    if (!trackId || slides.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setSlideIdx((cur) => (cur + 1) % slides.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [trackId, slides.length]);
 
   // Debounce search input
   useEffect(() => {
@@ -218,25 +285,38 @@ export function TrackJobsModal({
               transition={{ type: 'spring', stiffness: 320, damping: 30 }}
               className="relative z-[191] flex h-[95dvh] w-full max-w-7xl flex-col overflow-hidden rounded-t-[1.5rem] border border-white/15 bg-background shadow-[0_40px_120px_-20px_rgba(0,0,0,0.65)] sm:h-[min(94dvh,64rem)] sm:rounded-[1.75rem]"
             >
-              {/* Atmospheric Track Hero Header (hidden on mobile when inspecting a role so details get full screen) */}
+              {/* Atmospheric Track Hero Header with Profession Image Slider (hidden on mobile when inspecting a role so details get full screen) */}
               <div
                 className={cn(
                   'relative shrink-0 overflow-hidden bg-[#071f14] text-white',
                   mobileShowDetail && 'hidden lg:block',
                 )}
               >
-                <Image
-                  src={track.coverImage}
-                  alt={track.coverAlt}
-                  fill
-                  sizes="(max-width: 1280px) 100vw, 1280px"
-                  className="object-cover opacity-30"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#061c12] via-[#061c12]/88 to-[#061c12]/55" />
+                <AnimatePresence mode="sync" initial={false}>
+                  {slides[slideIdx % Math.max(slides.length, 1)] ? (
+                    <motion.div
+                      key={`${track.id}-${slideIdx}`}
+                      initial={{ opacity: 0, scale: 1.06 }}
+                      animate={{ opacity: 0.42, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={slides[slideIdx % slides.length]!.src}
+                        alt={slides[slideIdx % slides.length]!.alt}
+                        fill
+                        sizes="(max-width: 1280px) 100vw, 1280px"
+                        className="object-cover"
+                        priority
+                      />
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#061c12]/95 via-[#061c12]/80 to-[#061c12]/45" />
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(157,255,107,0.16),transparent_55%)]" />
 
-                <div className="relative z-10 px-4 py-2.5 sm:px-6 sm:py-3.5">
+                <div className="relative z-10 px-4 py-3 sm:px-6 sm:py-4">
                   <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/25 sm:hidden" aria-hidden />
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
@@ -250,6 +330,40 @@ export function TrackJobsModal({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
+                      {slides.length > 1 ? (
+                        <div className="hidden items-center gap-1 rounded-full border border-white/15 bg-black/30 px-1.5 py-1 backdrop-blur-sm md:inline-flex">
+                          <button
+                            type="button"
+                            aria-label="Previous background photo"
+                            onClick={() => setSlideIdx((cur) => (cur - 1 + slides.length) % slides.length)}
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-full text-white/75 transition hover:bg-white/15 hover:text-white"
+                          >
+                            <ChevronLeft className="h-3.5 w-3.5" />
+                          </button>
+                          <div className="flex items-center gap-1 px-1">
+                            {slides.map((_, i) => (
+                              <button
+                                key={i}
+                                type="button"
+                                aria-label={`Slide ${i + 1}`}
+                                onClick={() => setSlideIdx(i)}
+                                className={cn(
+                                  'h-1.5 rounded-full transition-all',
+                                  i === slideIdx ? 'w-4 bg-[#9dff6b]' : 'w-1.5 bg-white/40 hover:bg-white/70',
+                                )}
+                              />
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            aria-label="Next background photo"
+                            onClick={() => setSlideIdx((cur) => (cur + 1) % slides.length)}
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-full text-white/75 transition hover:bg-white/15 hover:text-white"
+                          >
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ) : null}
                       <button
                         type="button"
                         onClick={() => {

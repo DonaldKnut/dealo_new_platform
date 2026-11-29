@@ -20,6 +20,7 @@ import { randomBytes } from 'crypto';
 import type { AuthUser } from '../auth/auth.types';
 import { normalizeEmail } from '../common/normalize-email';
 import { PrismaService } from '../prisma/prisma.service';
+import { KycVerifierService } from './kyc-verifier.service';
 import { parseAndVerifyBridgePost } from './partners.parser';
 
 export const TIER_SHARE_PCT: Record<PartnerTier, number> = {
@@ -65,7 +66,10 @@ function coarseApplicantStatus(stage: string, status: string): 'Applied' | 'Shor
 
 @Injectable()
 export class PartnersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly kycVerifier: KycVerifierService,
+  ) {}
 
   // --------------------------------------------------------------------------
   // 1. Partner Onboarding / Verification Application
@@ -84,9 +88,9 @@ export class PartnersService {
       samplePostUrls: string[];
       idType: string;
       idNumber: string;
-      bankName: string;
-      accountNumber: string;
-      accountName: string;
+      bankName?: string;
+      accountNumber?: string;
+      accountName?: string;
       agreedToTerms: boolean;
     },
     user?: AuthUser,
@@ -156,6 +160,29 @@ export class PartnersService {
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
+  }
+
+  /** Staff: run pay-per-lookup NIN / CAC verification on a single partner application. */
+  async verifyApplicationKyc(user: AuthUser, applicationId: string) {
+    if (!isStaff(user)) throw new ForbiddenException('Staff access required.');
+    const app = await this.prisma.partnerApplication.findUnique({ where: { id: applicationId } });
+    if (!app) throw new NotFoundException('Partner application not found.');
+
+    const result = await this.kycVerifier.verifyPartnerId({
+      idType: app.idType,
+      idNumber: app.idNumber,
+      fullName: app.fullName,
+    });
+
+    const noteLine = `[KYC ${result.mode} · ${result.provider}] ${result.message}`;
+    await this.prisma.partnerApplication.update({
+      where: { id: applicationId },
+      data: {
+        reviewNotes: app.reviewNotes ? `${app.reviewNotes}\n${noteLine}` : noteLine,
+      },
+    });
+
+    return result;
   }
 
   async reviewApplication(

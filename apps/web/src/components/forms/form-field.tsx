@@ -26,11 +26,6 @@ export function FormField({
   return (
     <div className={cn('block space-y-2 text-sm', className)}>
       <div className="flex flex-wrap items-center gap-1.5">
-        {Icon ? (
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-brand-soft text-brand">
-            <Icon className="h-3 w-3" aria-hidden />
-          </span>
-        ) : null}
         <span className="font-medium text-foreground">{label}</span>
         {optional ? (
           <span className="rounded-full border border-border/80 bg-surface px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-muted uppercase">

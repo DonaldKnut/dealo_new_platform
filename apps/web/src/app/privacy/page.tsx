@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { LegalHighlightSection } from '@/components/legal/legal-section-highlight';
+
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'How Dealo Talent Network collects, uses, stores, and protects personal data.',
@@ -53,9 +55,13 @@ export default function PrivacyPage() {
             skills, documents you upload, availability, and application activity.
           </li>
           <li>
-            <strong className="text-foreground">Verification data:</strong> identity documents,
-            address confirmation from in-person visits, background-check results, and medical or
-            training records when a role requires them for placement.
+            <strong className="text-foreground">Employer &amp; candidate verification data:</strong>{' '}
+            for employers enrolling in our Annual Verification &amp; Onboarding Pass (₦70,000/yr
+            Managed Staffing or ₦100,000/yr Direct Recruitment), we collect CAC RC/BN registration
+            records, authorised signatory KYC, workplace/premises confirmation, and executed
+            service agreements; for candidates, we collect identity documents (NIN/government ID),
+            address confirmation from in-person visits, guarantor records, background-check results,
+            and medical or training records when a role requires them for placement.
           </li>
           <li>
             <strong className="text-foreground">Job Agent &amp; Assist data:</strong> target titles

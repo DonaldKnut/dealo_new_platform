@@ -253,7 +253,7 @@ export function HomePartnerNetwork() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/partners"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#9dff6b] px-6 py-3 text-sm font-bold text-[#051d14] shadow-[0_14px_34px_-12px_rgba(157,255,107,0.55)] transition hover:bg-[#b5ff91]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#9dff6b] px-6 py-3 text-sm font-bold text-[#051d14] shadow-[0_14px_34px_-12px_rgba(157,255,107,0.55)] transition hover:bg-[#b5ff91]"
               >
                 Explore Partner Network
                 <ArrowRight className="h-4 w-4" />
@@ -261,7 +261,7 @@ export function HomePartnerNetwork() {
               <button
                 type="button"
                 onClick={() => open('hire')}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-5 py-3 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-5 py-3 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
               >
                 <BriefcaseBusiness className="h-4 w-4 text-[#9dff6b]" />
                 Hire verified staff

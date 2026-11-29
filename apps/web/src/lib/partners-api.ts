@@ -30,9 +30,9 @@ export interface PartnerApplicationInput {
   samplePostUrls: string[];
   idType: 'NIN' | 'CAC' | 'DRIVERS_LICENSE' | 'PASSPORT';
   idNumber: string;
-  bankName: string;
-  accountNumber: string;
-  accountName: string;
+  bankName?: string;
+  accountNumber?: string;
+  accountName?: string;
   agreedToTerms: boolean;
 }
 
@@ -193,6 +193,20 @@ export const partnersApi = {
     return apiFetch<PartnerApplicationRecord>(`/partners/applications/${id}/review`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
+    });
+  },
+
+  verifyKyc(id: string) {
+    return apiFetch<{
+      provider: string;
+      mode: string;
+      verified: boolean;
+      idType: string;
+      matchedName?: string;
+      message: string;
+      checkedAt: string;
+    }>(`/partners/applications/${id}/verify-kyc`, {
+      method: 'POST',
     });
   },
 

@@ -350,13 +350,13 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
           'relative isolate overflow-hidden',
           embedded
             ? 'rounded-[1.5rem] border border-border bg-surface-elevated/80 pb-5 pt-5 min-[340px]:pb-6 min-[340px]:pt-6'
-            : 'bg-[#071f14] pb-8 pt-6 text-white sm:pb-12 sm:pt-8',
+            : 'border-b border-border/80 bg-surface/85 pb-8 pt-6 text-foreground dark:border-white/10 dark:bg-[#071f14] dark:text-white sm:pb-12 sm:pt-8',
         )}
       >
         {!embedded ? (
           <>
-            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_10%,rgba(124,255,77,0.16),transparent_34%),radial-gradient(ellipse_at_8%_94%,rgba(20,184,166,0.16),transparent_42%)]" />
-            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.1] [background-image:linear-gradient(rgba(255,255,255,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_10%,color-mix(in_srgb,var(--brand)_14%,transparent),transparent_40%),radial-gradient(ellipse_at_8%_94%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_44%)] dark:bg-[radial-gradient(ellipse_at_78%_10%,rgba(124,255,77,0.16),transparent_34%),radial-gradient(ellipse_at_8%_94%,rgba(20,184,166,0.16),transparent_42%)]" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06] [background-image:linear-gradient(var(--foreground)_1px,transparent_1px),linear-gradient(90deg,var(--foreground)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)] dark:opacity-[0.1]" />
           </>
         ) : (
           <div aria-hidden className="pointer-events-none absolute -right-16 top-0 h-40 w-40 rounded-full bg-brand/15 blur-3xl" />
@@ -379,12 +379,12 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
               <TypewriterHeadline
                 text="Jobs in Nigeria. Apply in one tap."
                 highlight="Apply in one tap."
-                highlightClassName="text-[#9dff6b]"
-                cursorClassName="bg-[#9dff6b]"
-                className="display-title mt-3 max-w-3xl text-[1.9rem] leading-[1.05] text-white min-[340px]:text-4xl sm:text-5xl lg:text-6xl"
+                highlightClassName="text-brand dark:text-[#9dff6b]"
+                cursorClassName="bg-brand dark:bg-[#9dff6b]"
+                className="display-title mt-3 max-w-3xl text-[1.9rem] leading-[1.05] text-foreground dark:text-white min-[340px]:text-4xl sm:text-5xl lg:text-6xl"
                 speedMs={24}
               />
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/65 min-[340px]:text-base sm:text-lg">
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/80 dark:text-white/85 min-[340px]:text-base sm:text-lg">
                 Lagos, Abuja, Port Harcourt, Ibadan, and remote — Dealo Easy Apply plus trusted boards. Use your Dealo CV, track every send, or let Job Agent hunt overnight.
               </p>
             </>
@@ -393,27 +393,27 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
           <form
             onSubmit={submitSearch}
             className={cn(
-              'mt-5 flex flex-col gap-2 rounded-[1.4rem] border border-border bg-surface-elevated/90 p-2 backdrop-blur md:flex-row md:items-center md:rounded-full md:p-2',
-              embedded ? 'mt-4 shadow-sm' : 'mt-6 border-white/60 bg-white p-2 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65)] sm:mt-8',
+              'mt-5 flex flex-col gap-2 rounded-2xl border border-border bg-surface-elevated p-2 backdrop-blur md:flex-row md:items-center md:p-2',
+              embedded ? 'mt-4 shadow-sm' : 'mt-6 shadow-[0_18px_48px_-24px_rgba(4,47,46,0.22)] dark:border-white/25 dark:bg-[#0d281b]/95 dark:shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65)] sm:mt-8',
             )}
           >
-            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 py-2.5 focus-within:bg-surface">
-              <Search className="h-4 w-4 shrink-0 text-brand" />
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2.5 focus-within:bg-surface">
+              <Search className="h-4 w-4 shrink-0 text-brand dark:text-[#9dff6b]" />
               <span className="sr-only">Job title, skill or company</span>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Job title, skill or company" className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted" maxLength={120} />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Job title, skill or company" className="min-w-0 flex-1 bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-foreground/60 dark:text-white dark:placeholder:text-white/65" maxLength={120} />
               {q ? (
-                <button type="button" aria-label="Clear" onClick={() => setQ('')} className="text-muted hover:text-foreground">
+                <button type="button" aria-label="Clear" onClick={() => setQ('')} className="text-foreground/70 hover:text-foreground dark:text-white/75 dark:hover:text-white">
                   <X className="h-4 w-4" />
                 </button>
               ) : null}
             </label>
-            <span aria-hidden className="hidden h-6 w-px bg-border md:block" />
-            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 py-2.5 focus-within:bg-surface md:max-w-xs">
-              <MapPin className="h-4 w-4 shrink-0 text-brand" />
+            <span aria-hidden className="hidden h-6 w-px bg-border dark:bg-white/20 md:block" />
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2.5 focus-within:bg-surface md:max-w-xs">
+              <MapPin className="h-4 w-4 shrink-0 text-brand dark:text-[#9dff6b]" />
               <span className="sr-only">Location</span>
-              <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="City, country or “remote”" className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted" maxLength={80} />
+              <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="City, country or “remote”" className="min-w-0 flex-1 bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-foreground/60 dark:text-white dark:placeholder:text-white/65" maxLength={80} />
             </label>
-            <button type="submit" className="btn-primary justify-center rounded-full px-6">
+            <button type="submit" className="btn-primary justify-center px-6">
               <Search className="h-4 w-4" /> Search
             </button>
           </form>
@@ -426,10 +426,8 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
               className={cn(
                 'mr-1 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition',
                 /^nigeria$/i.test(filters.location ?? '')
-                  ? 'border-[#9dff6b] bg-[#9dff6b] text-[#071f14]'
-                  : embedded
-                    ? 'border-brand/40 bg-brand-soft text-brand hover:border-brand'
-                    : 'border-white/20 bg-white/[0.06] text-white/85 hover:border-[#9dff6b]/60 hover:text-[#c8ffad]',
+                  ? 'border-brand bg-brand text-on-brand'
+                  : 'border-brand/45 bg-brand-soft/90 text-foreground hover:border-brand dark:border-white/25 dark:bg-white/[0.1] dark:text-white dark:hover:border-[#9dff6b]/70 dark:hover:text-[#c8ffad]',
               )}
             >
               <span aria-hidden className="inline-flex h-3 w-4 overflow-hidden rounded-[2px]">
@@ -439,40 +437,35 @@ export function JobBoard({ variant = 'public' }: { variant?: 'public' | 'dashboa
               </span>
               Jobs in Nigeria
             </button>
-            <span className={cn('mr-1 shrink-0 text-xs', embedded ? 'text-muted' : 'text-white/45')}>Popular:</span>
+            <span className="mr-1 shrink-0 text-xs font-semibold text-foreground/80 dark:text-white/80">Popular:</span>
             {POPULAR.map((term) => (
               <button
                 key={term}
                 type="button"
                 onClick={() => setParams({ q: term })}
-                className={cn(
-                  'shrink-0 rounded-full border px-2.5 py-1 text-xs transition',
-                  embedded
-                    ? 'border-border bg-surface-elevated/70 text-foreground hover:border-brand hover:text-brand'
-                    : 'border-white/15 bg-white/[0.04] text-white/75 hover:border-[#9dff6b]/50 hover:text-[#c8ffad]',
-                )}
+                className="shrink-0 rounded-full border border-border bg-surface-elevated px-2.5 py-1 text-xs font-medium text-foreground transition hover:border-brand hover:text-brand dark:border-white/20 dark:bg-white/[0.08] dark:text-white/95 dark:hover:border-[#9dff6b]/60 dark:hover:text-[#c8ffad]"
               >
                 {term}
               </button>
             ))}
           </div>
 
-          <div className={cn('mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs', embedded ? 'text-muted' : 'text-white/55')}>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-foreground/85 dark:text-white/85">
             <span className="inline-flex items-center gap-1.5">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              <strong className={cn('font-semibold tabular-nums', embedded ? 'text-foreground' : 'text-white')}>{result ? result.total.toLocaleString() : '…'}</strong> open jobs
+              <strong className="font-bold tabular-nums text-foreground dark:text-white">{result ? result.total.toLocaleString() : '…'}</strong> open jobs
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Zap className={cn('h-3.5 w-3.5', embedded ? 'text-brand' : 'text-[#9dff6b]')} /> Easy apply on Dealo jobs
+              <Zap className="h-3.5 w-3.5 text-brand dark:text-[#9dff6b]" /> Easy apply on Dealo jobs
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Zap className={cn('h-3.5 w-3.5', embedded ? 'text-brand' : 'text-[#9dff6b]')} /> Email apply when the listing names an inbox
+              <Zap className="h-3.5 w-3.5 text-brand dark:text-[#9dff6b]" /> Email apply when the listing names an inbox
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Globe2 className={cn('h-3.5 w-3.5', embedded ? 'text-brand' : 'text-[#9dff6b]')} /> Also from trusted job sites in Nigeria and worldwide
+              <Globe2 className="h-3.5 w-3.5 text-brand dark:text-[#9dff6b]" /> Also from trusted job sites in Nigeria and worldwide
             </span>
           </div>
         </div>

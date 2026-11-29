@@ -14,8 +14,11 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+
+import { DEMO_PERSONAS } from '@/lib/demo-avatars';
 
 import { MarketingPill } from './marketing-pill';
 
@@ -159,13 +162,24 @@ export function JobAgentHero() {
 
             {/* Social Trust Micro-Bar */}
             <div className="mt-8 flex items-center gap-3 text-xs text-muted">
-              <div className="flex -space-x-1.5">
-                {['bg-emerald-600', 'bg-blue-600', 'bg-violet-600', 'bg-amber-600'].map((bg, idx) => (
+              <div className="flex -space-x-2">
+                {[
+                  DEMO_PERSONAS.adaeze,
+                  DEMO_PERSONAS.tunde,
+                  DEMO_PERSONAS.zainab,
+                  DEMO_PERSONAS.chiamaka,
+                ].map((person) => (
                   <span
-                    key={idx}
-                    className={`inline-flex h-6.5 w-6.5 items-center justify-center rounded-full text-[10px] font-bold text-white ring-2 ring-background ${bg}`}
+                    key={person.name}
+                    className="relative inline-flex h-7 w-7 overflow-hidden rounded-full ring-2 ring-background"
                   >
-                    {['AO', 'TB', 'ZM', 'CO'][idx]}
+                    <Image
+                      src={person.avatar}
+                      alt={person.name}
+                      fill
+                      sizes="28px"
+                      className="object-cover object-top"
+                    />
                   </span>
                 ))}
               </div>

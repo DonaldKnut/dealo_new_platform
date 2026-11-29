@@ -10,6 +10,7 @@ import { CreateWorkspaceForm } from '@/components/ats/create-workspace-form';
 import { WorkspaceSwitcher } from '@/components/ats/workspace-switcher';
 import { useOpenHireRequest } from '@/components/dashboard/dashboard-session';
 import { DashHero, DashPanel } from '@/components/dashboard/dashboard-ui';
+import { CacRegistrationCallout } from '@/components/shared/cac-registration-callout';
 import { FormModal } from '@/components/ui/form-modal';
 import { ROLE_LABEL } from '@/lib/ats-api';
 

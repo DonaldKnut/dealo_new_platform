@@ -13,11 +13,7 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <>
-      <AuthPageHeader
-        eyebrow="Onboarding & Sign in"
-        title="Welcome back"
-        subtitle="Sign in to your Dealo workspace. Whether you're hiring verified talent or finding your next role, pick up right where you left off."
-      />
+      <AuthPageHeader preset="login" />
       <LoginForm variant="page" />
     </>
   );

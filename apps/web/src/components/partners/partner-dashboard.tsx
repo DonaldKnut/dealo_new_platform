@@ -247,6 +247,22 @@ export function PartnerDashboard() {
     }
   }
 
+  async function handleVerifyKyc(id: string) {
+    setBusyId(id);
+    try {
+      const res = await partnersApi.verifyKyc(id);
+      pushToast({
+        tone: res.verified ? 'success' : res.mode === 'MANUAL_READY' ? 'info' : 'error',
+        title: res.message,
+      });
+      await load();
+    } catch (err) {
+      pushToast({ tone: 'error', title: err instanceof ApiError ? err.message : 'KYC check failed.' });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   function copyText(id: string, value: string) {
     void navigator.clipboard.writeText(value);
     setCopiedId(id);
@@ -855,12 +871,27 @@ export function PartnerDashboard() {
                       {app.email} · {app.phone} · Channel: <span className="text-foreground">{app.channelName}</span> ({app.channelUrl})
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      KYC: {app.idType} ({app.idNumber}) · Bank: {app.bankName} — {app.accountNumber} ({app.accountName})
+                      KYC: {app.idType} ({app.idNumber})
+                      {app.bankName ? ` · Bank: ${app.bankName} — ${app.accountNumber} (${app.accountName})` : ' · Bank: not added yet'}
                     </p>
+                    {app.reviewNotes ? (
+                      <p className="mt-2 whitespace-pre-wrap rounded-xl border border-border bg-surface/60 px-3 py-2 font-mono text-[11px] text-foreground">
+                        {app.reviewNotes}
+                      </p>
+                    ) : null}
                   </div>
 
                   {app.status === 'PENDING' ? (
                     <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={busyId === app.id}
+                        onClick={() => void handleVerifyKyc(app.id)}
+                        className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs"
+                      >
+                        <ShieldCheck className="h-3.5 w-3.5 text-brand" />
+                        Verify {app.idType}
+                      </button>
                       <button
                         type="button"
                         disabled={busyId === app.id}
